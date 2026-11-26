@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History — Stellar Guide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div><div id="cursor-ring"></div>
+  <div id="loader"><div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div><div class="loader-text">HISTORY</div><div class="loader-sub">Loading your journey...</div></div>
+
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><span class="star-icon">⭐</span>STELLAR GUIDE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="skyfinder.html">Sky Finder</a></li>
+      <li><a href="identity.html">Cosmic Identity</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="history.html" class="active">History</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-hist"></div>
+    <button id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a><a href="skyfinder.html">🔭 Sky Finder</a>
+    <a href="identity.html">✨ Identity</a><a href="favourites.html">❤️ Favourites</a><a href="contact.html">📞 Contact</a>
+  </div>
+
+  <div class="page-hero">
+    <div class="section-label reveal">✦ your journey</div>
+    <h1 class="hero-title reveal" style="font-size:clamp(2rem,7vw,4.5rem);animation:none;opacity:1">Viewing History</h1>
+    <p class="hero-subtitle reveal" style="animation:none;opacity:1;margin-top:0.5rem">Every constellation you've explored, preserved in starlight</p>
+  </div>
+
+  <section class="section" style="padding-top:1rem">
+    <div id="history-guest" style="display:none;text-align:center;padding:3rem 2rem">
+      <div style="max-width:420px;margin:0 auto;background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:3rem 2rem;backdrop-filter:blur(15px)">
+        <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+        <h3 style="font-family:'Cinzel';color:var(--text-primary);margin-bottom:0.8rem">Login to View History</h3>
+        <p style="font-family:'Jost';color:var(--text-secondary);margin-bottom:1.5rem;font-size:0.9rem">Your viewing history is only saved when you're logged in.</p>
+        <a href="login.html" class="btn-primary" style="display:inline-block">🚀 Sign In</a>
+      </div>
+    </div>
+
+    <div id="history-logged" style="display:none;max-width:750px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+        <div>
+          <p style="font-family:'Jost';color:var(--text-muted);font-size:0.85rem" id="hist-count"></p>
+        </div>
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+          <a href="favourites.html" class="btn-outline history-action-btn">❤️ Favourites</a>
+          <button class="history-clear-btn">🗑 Clear History</button>
+        </div>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </section>
+
+  <footer style="position:relative;z-index:1;border-top:1px solid var(--glass-border);padding:1.5rem;text-align:center">
+    <p style="font-family:'Jost';color:var(--text-muted);font-size:0.8rem">© 2025 Stellar Guide · <a href="index.html" style="color:var(--accent-blue)">Back to Home</a></p>
+  </footer>
+  <div id="toast"></div>
+
+  <script src="constellations.js"></script>
+  <script src="page-utils.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('sg_user')||'null');
+      const nav = document.getElementById('nav-hist');
+      if(nav){
+        renderAuthNav(nav, user);
+      }
+      if(!user){document.getElementById('history-guest').style.display='block';}
+      else{document.getElementById('history-logged').style.display='block';renderHistory();}
+    });
+
+    function renderHistory(){
+      const list=document.getElementById('history-list');
+      const history=JSON.parse(localStorage.getItem('sg_history')||'[]');
+      document.getElementById('hist-count').textContent=`${history.length} constellation${history.length!==1?'s':''} in your history`;
+      if(!history.length){
+        list.innerHTML=`<div class="history-empty"><div style="font-size:3rem;margin-bottom:1rem">📜</div><p>No history yet. Start exploring constellations!</p><a href="index.html#explore" class="btn-primary" style="display:inline-block;margin-top:1.5rem">✦ Explore Constellations</a></div>`;
+        return;
+      }
+      list.replaceChildren();
+      history.forEach((h, i) => {
+        const item = document.createElement('div');
+        item.className = 'history-item reveal';
+        item.style.transitionDelay = `${i*0.04}s`;
+        item.tabIndex = 0;
+        item.setAttribute('role', 'button');
+        const open = () => openConstellationModal(typeof h.name === 'string' ? h.name : '');
+        item.addEventListener('click', open);
+        item.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+        });
+
+        const icon = document.createElement('span');
+        icon.className = 'history-icon';
+        icon.textContent = '⭐';
+        const details = document.createElement('div');
+        details.style.flex = '1';
+        const name = document.createElement('div');
+        name.className = 'history-name';
+        name.textContent = typeof h.name === 'string' ? h.name : '';
+        const abbreviation = document.createElement('span');
+        abbreviation.style.cssText = "font-family:'Jost';font-size:0.75rem;color:var(--text-muted)";
+        abbreviation.textContent = `(${typeof h.abbreviation === 'string' ? h.abbreviation : ''})`;
+        name.append(document.createTextNode(' '), abbreviation);
+        const time = document.createElement('div');
+        time.className = 'history-time';
+        time.textContent = `🕐 ${typeof h.time === 'string' ? h.time : ''}`;
+        details.append(name, time);
+        const view = document.createElement('span');
+        view.style.cssText = "color:var(--text-muted);font-size:0.8rem;font-family:'Jost'";
+        view.textContent = 'View →';
+        item.append(icon, details, view);
+        list.appendChild(item);
+      });
+      initScrollReveal();
+    }
+
+    function clearHistory(){
+      if(!confirm('Clear all viewing history?'))return;
+      localStorage.removeItem('sg_history');
+      renderHistory();
+      showToast('History cleared');
+    }
+  </script>
+</body>
+</html>

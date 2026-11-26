@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — Stellar Guide</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .developer-section {
+      position: relative;
+      padding-top: 2.25rem;
+    }
+    .developer-section .section-header {
+      max-width: 720px;
+      margin-bottom: 1.8rem;
+    }
+    .developer-section .section-header .section-label {
+      color: var(--accent-cyan);
+      letter-spacing: 0.28em;
+    }
+    .developer-section .section-title {
+      margin-top: 0.7rem;
+      text-shadow: 0 0 26px rgba(79,195,247,0.14);
+    }
+    .developer-section .section-sub {
+      max-width: 620px;
+      margin: 0.8rem auto 0;
+      color: rgba(159,168,218,0.82);
+      line-height: 1.75;
+    }
+    .developer-section .section-divider {
+      width: 90px;
+      margin-top: 1.15rem;
+    }
+    .developer-profile-grid {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .developer-profile-card {
+      position: relative;
+      width: min(100%, 430px);
+      overflow: hidden;
+      padding: 2.7rem 2.2rem 2.35rem;
+      border: 1px solid rgba(145,205,255,0.16);
+      border-radius: 28px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(79,195,247,0.12), transparent 28%),
+        linear-gradient(145deg, rgba(13,17,48,0.88), rgba(7,7,31,0.78));
+      box-shadow:
+        0 28px 70px rgba(0,0,0,0.38),
+        inset 0 1px 0 rgba(255,255,255,0.045),
+        0 0 38px rgba(79,195,247,0.045);
+      backdrop-filter: blur(18px);
+      transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+      isolation: isolate;
+    }
+    .developer-profile-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(79,195,247,0.3), transparent 38%, transparent 62%, rgba(179,157,219,0.22));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .developer-profile-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(79,195,247,0.42);
+      box-shadow:
+        0 34px 82px rgba(0,0,0,0.44),
+        0 0 42px rgba(79,195,247,0.12),
+        0 0 28px rgba(179,157,219,0.06);
+    }
+    .developer-avatar-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 0 auto 1.45rem;
+      display: grid;
+      place-items: center;
+    }
+    .developer-orbit {
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(79,195,247,0.24);
+      border-radius: 50%;
+      animation: developerOrbit 18s linear infinite;
+    }
+    .developer-orbit::before,
+    .developer-orbit::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8fe5ff;
+      box-shadow: 0 0 12px rgba(79,195,247,0.95);
+    }
+    .developer-orbit::before {
+      top: 12px;
+      left: 16px;
+    }
+    .developer-orbit::after {
+      right: 8px;
+      bottom: 28px;
+      width: 5px;
+      height: 5px;
+      background: #d0a9ff;
+      box-shadow: 0 0 12px rgba(179,157,219,0.95);
+    }
+    .developer-orbit-secondary {
+      position: absolute;
+      inset: -8px 16px;
+      border: 1px solid rgba(179,157,219,0.13);
+      border-radius: 50%;
+      transform: rotate(-28deg);
+      animation: developerOrbitSecondary 24s linear infinite reverse;
+    }
+    .developer-avatar {
+      position: relative;
+      z-index: 2;
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font-family: "Cinzel", serif;
+      font-size: 3.35rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #f4f8ff;
+      background:
+        radial-gradient(circle at 36% 28%, rgba(255,255,255,0.18), transparent 18%),
+        linear-gradient(145deg, #2454a0 0%, #5535a3 58%, #1b9eaf 100%);
+      border: 2px solid rgba(171,224,255,0.58);
+      box-shadow:
+        0 0 0 7px rgba(79,195,247,0.055),
+        0 12px 32px rgba(79,195,247,0.2),
+        0 0 38px rgba(179,157,219,0.16);
+      text-shadow: 0 0 18px rgba(255,255,255,0.48);
+      animation: developerGlow 4.5s ease-in-out infinite;
+    }
+    .developer-avatar-particle {
+      position: absolute;
+      z-index: 3;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(216,242,255,0.9);
+      box-shadow: 0 0 9px rgba(79,195,247,0.9);
+    }
+    .developer-avatar-particle.one { top: 21px; right: 19px; }
+    .developer-avatar-particle.two { left: 12px; bottom: 34px; width: 3px; height: 3px; }
+    .developer-avatar-particle.three { right: 6px; top: 68px; width: 3px; height: 3px; }
+    .developer-name {
+      margin: 0;
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.8rem, 5vw, 2.25rem);
+      line-height: 1.1;
+      letter-spacing: 0.16em;
+      color: var(--text-primary);
+      text-shadow: 0 0 24px rgba(79,195,247,0.18);
+    }
+    .developer-role {
+      margin: 0.55rem 0 1.25rem;
+      color: var(--accent-cyan);
+      font-family: "Jost", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .developer-description {
+      max-width: 330px;
+      margin: 0 auto 1.55rem;
+      color: rgba(185,193,224,0.78);
+      font-family: "Jost", sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+    .developer-links {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .developer-social-link {
+      min-width: 132px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.72rem 1rem;
+      border: 1px solid rgba(145,205,255,0.18);
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(79,195,247,0.09), rgba(179,157,219,0.08));
+      color: var(--text-primary);
+      font-family: "Jost", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .developer-social-link svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      fill: currentColor;
+    }
+    .developer-social-link:hover,
+    .developer-social-link:focus-visible {
+      transform: translateY(-3px);
+      border-color: rgba(79,195,247,0.55);
+      background: linear-gradient(135deg, rgba(79,195,247,0.18), rgba(179,157,219,0.13));
+      color: #a9efff;
+      box-shadow: 0 10px 24px rgba(79,195,247,0.13);
+      outline: none;
+    }
+    @keyframes developerOrbit {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes developerOrbitSecondary {
+      to { transform: rotate(332deg); }
+    }
+    @keyframes developerGlow {
+      0%, 100% { box-shadow: 0 0 0 7px rgba(79,195,247,0.055), 0 12px 32px rgba(79,195,247,0.18), 0 0 38px rgba(179,157,219,0.14); }
+      50% { box-shadow: 0 0 0 9px rgba(79,195,247,0.075), 0 14px 38px rgba(79,195,247,0.26), 0 0 48px rgba(179,157,219,0.2); }
+    }
+    @media (max-width: 600px) {
+      .developer-section { padding-top: 1.25rem; }
+      .developer-profile-card {
+        width: 100%;
+        padding: 2.25rem 1.25rem 1.9rem;
+        border-radius: 22px;
+      }
+      .developer-avatar-wrap {
+        width: 132px;
+        height: 132px;
+        margin-bottom: 1.25rem;
+      }
+      .developer-avatar {
+        width: 102px;
+        height: 102px;
+        font-size: 3rem;
+      }
+      .developer-description {
+        max-width: 290px;
+        font-size: 0.84rem;
+      }
+      .developer-links {
+        width: 100%;
+      }
+      .developer-social-link {
+        flex: 1 1 130px;
+        max-width: 170px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .developer-orbit,
+      .developer-orbit-secondary,
+      .developer-avatar,
+      .developer-profile-card,
+      .developer-social-link {
+        animation: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div><div id="cursor-ring"></div>
+  <div id="loader"><div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div><div class="loader-text">CONTACT</div><div class="loader-sub">Connecting to the team...</div></div>
+
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><span class="star-icon">⭐</span>STELLAR GUIDE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="skyfinder.html">Sky Finder</a></li>
+      <li><a href="identity.html">Cosmic Identity</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-contact"></div>
+    <button id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a><a href="skyfinder.html">🔭 Sky Finder</a>
+    <a href="identity.html">✨ Identity</a><a href="favourites.html">❤️ Favourites</a><a href="contact.html">📞 Contact</a>
+  </div>
+
+  <div class="page-hero">
+    <div class="section-label reveal">✦ the creator</div>
+    <h1 class="hero-title reveal" style="font-size:clamp(2rem,7vw,5rem);animation:none;opacity:1">The Star Architect</h1>
+    <p class="hero-subtitle reveal" style="animation:none;opacity:1;margin-top:0.5rem">The stellar mind behind this cosmic journey</p>
+  </div>
+
+    <div class="developer-profile-grid reveal">
+      <article class="developer-profile-card">
+        <div class="developer-avatar-wrap" aria-hidden="true">
+          <span class="developer-orbit"></span>
+          <span class="developer-orbit-secondary"></span>
+          <div class="developer-avatar">L</div>
+          <span class="developer-avatar-particle one"></span>
+          <span class="developer-avatar-particle two"></span>
+          <span class="developer-avatar-particle three"></span>
+        </div>
+        <h3 class="developer-name">LASYA</h3>
+        <p class="developer-role">Creator • Developer</p>
+        <p class="developer-description">Designed and developed Stellar Guide, bringing constellation data, cosmic visuals, and interactive features together.</p>
+        <div class="developer-links">
+          <a class="developer-social-link" href="https://github.com/lasya-c06/" target="_blank" rel="noopener noreferrer" aria-label="Lasya on GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.13c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.71 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.16 1.18A10.9 10.9 0 0 1 12 6.08c.98 0 1.95.13 2.87.39 2.19-1.49 3.15-1.18 3.15-1.18.64 1.59.24 2.77.12 3.06.74.81 1.18 1.84 1.18 3.1 0 4.44-2.71 5.41-5.29 5.7.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a class="developer-social-link" href="https://www.linkedin.com/in/lasya-c-30a89b38a" target="_blank" rel="noopener noreferrer" aria-label="Lasya on LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.58c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.68H9.34V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm1.78 13.02H3.55V9h3.57v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+            <span>LinkedIn</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:1rem">
+    <div class="section-header reveal">
+      <div class="section-label">✦ reach out</div>
+      <h2 class="section-title">Send Us a Message</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="reveal" style="max-width:600px;margin:0 auto">
+      <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:2.5rem;backdrop-filter:blur(15px)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+          <div class="form-group"><label>YOUR NAME</label><input type="text" id="c-name" placeholder="Astronaut's name" style="width:100%;padding:0.75rem 1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;color:var(--text-primary);font-family:'Jost';outline:none;transition:border-color 0.3s"></div>
+          <div class="form-group"><label>EMAIL</label><input type="email" id="c-email" placeholder="your@email.com" style="width:100%;padding:0.75rem 1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;color:var(--text-primary);font-family:'Jost';outline:none;transition:border-color 0.3s"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem"><label>SUBJECT</label><input type="text" id="c-subject" placeholder="Feature request, Bug report, General..." style="width:100%;padding:0.75rem 1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;color:var(--text-primary);font-family:'Jost';outline:none"></div>
+        <div class="form-group" style="margin-bottom:1.5rem"><label>MESSAGE</label><textarea id="c-msg" placeholder="Your message to the stars..." rows="5" style="width:100%;padding:0.75rem 1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;color:var(--text-primary);font-family:'Jost';outline:none;resize:vertical;font-size:0.9rem"></textarea></div>
+        <button class="btn-find" onclick="sendMessage()" style="width:100%">🚀 Send Message</button>
+      </div>
+    </div>
+  </section>
+
+  <footer style="position:relative;z-index:1;border-top:1px solid var(--glass-border);padding:1.5rem;text-align:center">
+    <p style="font-family:'Jost';color:var(--text-muted);font-size:0.8rem">© 2025 Stellar Guide · Made with ❤️ and starlight · <a href="index.html" style="color:var(--accent-blue)">Back to Home</a></p>
+  </footer>
+  <div id="toast"></div>
+
+  <script src="constellations.js"></script>
+  <script src="page-utils.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('sg_user')||'null');
+      const nav = document.getElementById('nav-contact');
+      if(nav) {
+        renderAuthNav(nav, user);
+      }
+    });
+    function sendMessage() {
+      const name = document.getElementById('c-name').value.trim();
+      const email = document.getElementById('c-email').value.trim();
+      const msg = document.getElementById('c-msg').value.trim();
+      if (!name || !email || !msg) { showToast('Please fill in all required fields'); return; }
+      showToast('🚀 Demo complete — this form does not transmit messages.');
+      document.getElementById('c-name').value = '';
+      document.getElementById('c-email').value = '';
+      document.getElementById('c-subject').value = '';
+      document.getElementById('c-msg').value = '';
+    }
+  </script>
+</body>
+</html>
