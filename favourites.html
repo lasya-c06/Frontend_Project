@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favourites — Stellar Guide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div><div id="cursor-ring"></div>
+  <div id="loader"><div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div><div class="loader-text">FAVOURITES</div><div class="loader-sub">Loading your cosmos...</div></div>
+
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><span class="star-icon">⭐</span>STELLAR GUIDE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="skyfinder.html">Sky Finder</a></li>
+      <li><a href="identity.html">Cosmic Identity</a></li>
+      <li><a href="favourites.html" class="active">Favourites</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-fav"></div>
+    <button id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a><a href="skyfinder.html">🔭 Sky Finder</a>
+    <a href="identity.html">✨ Identity</a><a href="favourites.html">❤️ Favourites</a><a href="contact.html">📞 Contact</a>
+  </div>
+
+  <div class="page-hero">
+    <div class="section-label reveal">✦ your collection</div>
+    <h1 class="hero-title reveal" style="font-size:clamp(2rem,7vw,5rem);animation:none;opacity:1">Favourites</h1>
+    <p class="hero-subtitle reveal" style="animation:none;opacity:1;margin-top:0.5rem">Your personal constellation collection</p>
+  </div>
+
+  <!-- Guest Message -->
+  <div id="guest-message" style="display:none;text-align:center;padding:3rem 2rem;position:relative;z-index:1">
+    <div style="max-width:450px;margin:0 auto;background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:3rem 2rem;backdrop-filter:blur(15px)">
+      <div style="font-size:3rem;margin-bottom:1rem">🔒</div>
+      <h3 style="font-family:'Cinzel';color:var(--text-primary);margin-bottom:0.8rem">Login Required</h3>
+      <p style="font-family:'Jost';color:var(--text-secondary);margin-bottom:1.5rem;font-size:0.9rem">Please sign in to access your favourites and viewing history.</p>
+      <a href="login.html" class="btn-primary" style="display:inline-block">🚀 Sign In to Continue</a>
+    </div>
+  </div>
+
+  <!-- Favourites Content -->
+  <div id="logged-content" style="display:none">
+    <!-- Tab Nav -->
+    <div style="position:relative;z-index:1;display:flex;justify-content:center;gap:1rem;padding:0 2rem;margin-bottom:1rem">
+      <button class="filter-btn active" id="tab-favs" onclick="switchTab('favs')">❤️ Favourites</button>
+      <button class="filter-btn" id="tab-history" onclick="switchTab('history')">📜 History</button>
+    </div>
+
+    <!-- FAVOURITES TAB -->
+    <section class="section" id="favs-section" style="padding-top:1rem">
+      <div id="fav-content"></div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section class="section" id="history-section" style="padding-top:1rem;display:none">
+      <div style="max-width:700px;margin:0 auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+          <div>
+            <h3 style="font-family:'Cinzel';color:var(--accent-blue);font-size:1.2rem">Viewing History</h3>
+            <p style="font-family:'Jost';color:var(--text-muted);font-size:0.8rem">Constellations you have explored</p>
+          </div>
+          <button class="history-clear-btn" onclick="clearHistory()">🗑 Clear History</button>
+        </div>
+        <div id="history-content"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer style="position:relative;z-index:1;border-top:1px solid var(--glass-border);padding:1.5rem;text-align:center">
+    <p style="font-family:'Jost';color:var(--text-muted);font-size:0.8rem">© 2025 Stellar Guide · <a href="index.html" style="color:var(--accent-blue)">Back to Home</a></p>
+  </footer>
+  <div id="toast"></div>
+
+  <script src="constellations.js"></script>
+  <script src="page-utils.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('sg_user')||'null');
+      const navFav = document.getElementById('nav-fav');
+      if (navFav) {
+        renderAuthNav(navFav, user);
+      }
+      if (!user) {
+        document.getElementById('guest-message').style.display = 'block';
+      } else {
+        document.getElementById('logged-content').style.display = 'block';
+        // Check hash for history tab
+        if (window.location.hash === '#history') switchTab('history');
+        else renderFavs();
+      }
+    });
+
+    function switchTab(tab) {
+      document.getElementById('tab-favs').classList.toggle('active', tab==='favs');
+      document.getElementById('tab-history').classList.toggle('active', tab==='history');
+      document.getElementById('favs-section').style.display = tab==='favs' ? 'block' : 'none';
+      document.getElementById('history-section').style.display = tab==='history' ? 'block' : 'none';
+      if (tab === 'favs') renderFavs();
+      else renderHistory();
+    }
+
+    function isFav(n){return JSON.parse(localStorage.getItem('sg_favs')||'[]').includes(n);}
+    function toggleFav(name,btn){
+      let f=JSON.parse(localStorage.getItem('sg_favs')||'[]');
+      if(f.includes(name)){f=f.filter(x=>x!==name);showToast('Removed from favourites');renderFavs();}
+      else{f.push(name);showToast('❤️ Added to favourites');}
+      localStorage.setItem('sg_favs',JSON.stringify(f));
+    }
+
+    function renderFavs() {
+      const container = document.getElementById('fav-content');
+      const favs = JSON.parse(localStorage.getItem('sg_favs')||'[]');
+      if (!favs.length) {
+        container.innerHTML = `<div class="fav-empty reveal"><div class="big-icon">🌌</div><h3 style="font-family:'Cinzel';color:var(--text-secondary);margin-bottom:0.8rem">No Favourites Yet</h3><p>Explore constellations and click ♡ to save them here.</p><a href="index.html#explore" class="btn-primary" style="display:inline-block;margin-top:1.5rem">✦ Explore Constellations</a></div>`;
+        return;
+      }
+      const favConst = constellations.filter(c => favs.includes(c.name));
+      container.innerHTML = `<div class="constellation-grid" style="max-width:1100px;margin:0 auto">` +
+        favConst.map((c,i) => `
+          <div class="const-card reveal" style="transition-delay:${(i%6)*0.08}s">
+            <div class="const-img"><img src="${c.image}" alt="${c.name}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:3rem\\'>⭐</span>'"></div>
+            <div class="const-body">
+              <div class="const-name">${c.name} <span style="font-family:'Jost';font-size:0.75rem;color:var(--text-muted)">(${c.abbreviation})</span></div>
+              <div class="const-meta">
+                <span class="const-tag tag-${c.type.toLowerCase()}">${c.type}</span>
+                ${c.zodiac?'<span class="const-tag tag-zodiac">Zodiac</span>':''}
+              </div>
+              <div class="const-desc">${c.mythology?c.mythology.substring(0,130)+'...':''}</div>
+              <div class="const-actions">
+                <button class="btn-explore" onclick="openConstellationModal('${c.name}')">✦ Explore</button>
+                <button class="btn-fav active" onclick="toggleFav('${c.name}',this)" title="Remove">♥</button>
+              </div>
+            </div>
+          </div>
+        `).join('') + `</div>`;
+      initScrollReveal();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-content');
+      const history = JSON.parse(localStorage.getItem('sg_history')||'[]');
+      if (!history.length) {
+        container.innerHTML = `<div class="history-empty"><div style="font-size:3rem;margin-bottom:1rem">📜</div><p>No viewing history yet. Start exploring constellations!</p><a href="index.html#explore" class="btn-primary" style="display:inline-block;margin-top:1.5rem">✦ Start Exploring</a></div>`;
+        return;
+      }
+      container.replaceChildren();
+      history.forEach(h => {
+        const item = document.createElement('div');
+        item.className = 'history-item reveal';
+        item.tabIndex = 0;
+        item.setAttribute('role', 'button');
+        const open = () => openConstellationModal(typeof h.name === 'string' ? h.name : '');
+        item.addEventListener('click', open);
+        item.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+        });
+
+        const icon = document.createElement('span');
+        icon.className = 'history-icon';
+        icon.textContent = '⭐';
+        const details = document.createElement('div');
+        const name = document.createElement('div');
+        name.className = 'history-name';
+        name.textContent = typeof h.name === 'string' ? h.name : '';
+        const abbreviation = document.createElement('span');
+        abbreviation.style.cssText = "font-family:'Jost';font-size:0.75rem;color:var(--text-muted)";
+        abbreviation.textContent = `(${typeof h.abbreviation === 'string' ? h.abbreviation : ''})`;
+        name.appendChild(document.createTextNode(' '));
+        name.appendChild(abbreviation);
+        const time = document.createElement('div');
+        time.className = 'history-time';
+        time.textContent = `🕐 ${typeof h.time === 'string' ? h.time : ''}`;
+        details.append(name, time);
+        const arrow = document.createElement('span');
+        arrow.style.cssText = 'color:var(--text-muted);font-size:0.8rem';
+        arrow.textContent = '→';
+        item.append(icon, details, arrow);
+        container.appendChild(item);
+      });
+      initScrollReveal();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('sg_history');
+      renderHistory();
+      showToast('History cleared');
+    }
+  </script>
+</body>
+</html>

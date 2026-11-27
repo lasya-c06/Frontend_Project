@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stellar Guide — A Doorway Into The Universe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+  <div id="loader">
+    <div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div>
+    <div class="loader-text">STELLAR GUIDE</div>
+    <div class="loader-sub">Mapping the universe...</div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <div class="nav-logo"><span class="star-icon">⭐</span>STELLAR GUIDE</div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="skyfinder.html">Sky Finder</a></li>
+      <li><a href="identity.html">Cosmic Identity</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-btn login" id="nav-login-btn">Sign In</button>
+    </div>
+    <a href="login.html" class="nav-btn login mobile-nav-login" id="nav-login-btn-mobile">Sign In</a>
+    <button id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="skyfinder.html">🔭 Sky Finder</a>
+    <a href="identity.html">✨ Cosmic Identity</a>
+    <a href="favourites.html">❤️ Favourites</a>
+    <a href="history.html">📜 History</a>
+    <a href="contact.html">📞 Contact</a>
+    <button class="mobile-nav-signout" id="mobile-nav-signout" style="display:none">🚪 Sign Out</button>
+  </div>
+
+  <!-- ① HERO -->
+  <section id="hero">
+    <h1 class="hero-title">STELLAR GUIDE</h1>
+    <p class="hero-subtitle">✦ A Doorway Into The Universe ✦</p>
+    <p class="hero-tagline">Explore the stars, myths, and mysteries written in the eternal night sky</p>
+    <div class="hero-actions" style="display: flex; justify-content: center;">
+      <a href="#explore" class="btn-primary">✦ Start Exploring</a>
+    </div>
+    <div class="scroll-hint"><span>SCROLL</span><div class="scroll-arrow"></div></div>
+  </section>
+
+  <!-- ② ABOUT -->
+  <section class="section" id="about">
+    <div class="section-header reveal">
+      <h2 class="section-title">The Universe Awaits Your Curiosity</h2>
+      <p class="section-sub">Everything you need to know before gazing into the infinite. Click any card to dive deeper.</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="cards-grid" id="about-grid"></div>
+  </section>
+
+  <!-- ③ EXPLORE -->
+  <section class="section" id="explore">
+    <div class="section-header reveal">
+      <div class="section-label">✦ constellation atlas</div>
+      <h2 class="section-title">Explore the Stories Written in the Stars</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="search-wrap reveal">
+      <input class="search-input" id="const-search" type="text" placeholder="Search constellations, stars, zodiac signs...">
+      <span class="search-icon">🔍</span>
+    </div>
+    <div class="constellation-grid" id="const-grid"></div>
+  </section>
+
+  <!-- ④ RANDOM -->
+  <section class="section" id="random-section">
+    <div class="random-stars-bg"></div>
+    <div class="section-header reveal" style="position:relative;z-index:2">
+      <div class="section-label">✦ discover</div>
+      <h2 class="section-title">Uncover a Random Constellation</h2>
+      <p class="section-sub">Let the cosmos decide. Every click reveals a new star story waiting to be told.</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="random-controls reveal" style="position:relative;z-index:2">
+      <button class="btn-random" id="random-btn">🎲 Reveal Random Constellation</button>
+    </div>
+    <div class="random-result reveal" id="random-result" style="position:relative;z-index:2">
+      <div class="random-placeholder">
+        <p>✨ Click the button above to unveil a constellation and its ancient story</p>
+        <p style="font-size:0.75rem;margin-top:0.5rem;font-family:'Jost'">Click the glowing stars above to discover cosmic facts!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ OBSERVATION LOG -->
+  <section class="section" id="obs-section">
+    <div class="section-header reveal">
+      <blockquote class="explore-quote reveal">
+        "When life gets too overwhelming, just look up at the night sky and lose yourself for a while."
+      </blockquote>
+      <h2 class="section-title">Your Observation Log</h2>
+      <p class="section-sub">Record your night sky observations — planets spotted, shooting stars, and cosmic moments worth remembering.</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="obs-form reveal">
+      <input class="obs-input" id="obs-input" type="text" placeholder="e.g. Saw Orion's Belt tonight, Jupiter near the Moon...">
+      <button class="btn-add-obs" id="obs-add-btn">+ Add Note</button>
+    </div>
+    <div class="obs-list" id="obs-list"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:0.8rem"><span class="star-icon">⭐</span>STELLAR GUIDE</div>
+        <p>A cinematic journey through the cosmos — exploring stars, constellations, and the myths that connect us to the universe above.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#about">About Stars</a></li>
+          <li><a href="#explore">Constellations</a></li>
+          <li><a href="skyfinder.html">Sky Finder</a></li>
+          <li><a href="identity.html">Cosmic Identity</a></li>
+          <li><a href="favourites.html">Favourites</a></li>
+          <li><a href="favourites.html#history">History</a></li>
+        </ul>
+      </div>
+      <div class="footer-social">
+        <h4>Connect</h4>
+        <div class="social-icons">
+          <a class="social-icon" href="#" title="GitHub link placeholder — URL not provided" aria-label="GitHub link placeholder — URL not provided">🐙</a>
+          <a class="social-icon" href="#" title="Twitter link placeholder — URL not provided" aria-label="Twitter link placeholder — URL not provided">🐦</a>
+          <a class="social-icon" href="#" title="Instagram link placeholder — URL not provided" aria-label="Instagram link placeholder — URL not provided">📸</a>
+          <a class="social-icon" href="#" title="Discord link placeholder — URL not provided" aria-label="Discord link placeholder — URL not provided">💬</a>
+        </div>
+        <p style="font-family:'Jost';font-size:0.78rem;color:var(--text-muted);margin-top:1rem">📧 contact@stellarguide.space</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Stellar Guide · Made with ❤️ and starlight · <a href="contact.html" style="color:var(--accent-blue)">Meet the Team</a></p>
+    </div>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script src="constellations.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Nav login btn
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnPrimary = document.getElementById('nav-login-btn');
+      const btnMobile = document.getElementById('nav-login-btn-mobile');
+      const mobileSignout = document.getElementById('mobile-nav-signout');
+      const user = JSON.parse(localStorage.getItem('sg_user') || 'null');
+      const guest = localStorage.getItem('sg_guest') === 'true';
+
+      const applyState = (btn) => {
+        if (!btn) return;
+        if (user) {
+          btn.textContent = '👤 ' + user.username;
+          if (btn.tagName === 'BUTTON') {
+            btn.onclick = () => {
+              const menu = document.createElement('div');
+              menu.style.cssText = 'position:fixed;top:75px;right:1.5rem;background:rgba(8,8,34,0.97);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:0.5rem;z-index:2000;backdrop-filter:blur(20px);';
+              menu.innerHTML = `<a class="menu-item" href="favourites.html">❤️ Favourites</a><a class="menu-item" href="favourites.html#history">📜 History</a><button class="menu-item sign-out-btn" onclick="localStorage.removeItem('sg_user');localStorage.removeItem('sg_guest');window.location.href='login.html'">🚪 Sign Out</button>`;
+              document.body.appendChild(menu);
+              setTimeout(() => document.addEventListener('click', () => menu.remove(), {once:true}), 100);
+            };
+          } else {
+            btn.href = '#';
+            btn.onclick = (event) => event.preventDefault();
+          }
+        } else {
+          btn.textContent = guest ? '🌙 Guest' : 'Sign In';
+          if (btn.tagName === 'A') {
+            btn.href = 'login.html';
+            btn.onclick = null;
+          } else {
+            btn.onclick = () => window.location.href = 'login.html';
+          }
+        }
+      };
+
+      applyState(btnPrimary);
+      applyState(btnMobile);
+      
+      // Show/hide mobile signout button
+      if (mobileSignout) {
+        if (user) {
+          mobileSignout.style.display = 'block';
+          mobileSignout.onclick = () => {
+            localStorage.removeItem('sg_user');
+            localStorage.removeItem('sg_guest');
+            window.location.href = 'index.html';
+          };
+        } else {
+          mobileSignout.style.display = 'none';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

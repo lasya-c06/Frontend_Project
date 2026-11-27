@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmic Identity — Stellar Guide</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Cursor fix: hide default cursor over zodiac cards ── */
+    #zodiac-grid .about-card {
+      cursor: none !important;
+    }
+
+    /* ── Zodiac Card hover glow ── */
+    #zodiac-grid .about-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    #zodiac-grid .about-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 0 28px var(--card-glow, rgba(255,255,255,0.15));
+    }
+
+    /* ── Click hint badge ── */
+    #zodiac-grid .about-card::after {
+      content: "✦ Discover";
+      position: absolute;
+      bottom: 0.7rem;
+      right: 0.8rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    #zodiac-grid .about-card:hover::after {
+      opacity: 0.7;
+    }
+
+    /* ── Character Modal ── */
+    #zodiac-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #zodiac-modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    #zodiac-modal {
+      background: var(--glass, rgba(15,12,30,0.97));
+      border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 2.5rem 2rem 2rem;
+      position: relative;
+      transform: translateY(30px) scale(0.96);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-gold, #d4a843) transparent;
+    }
+    #zodiac-modal-overlay.open #zodiac-modal {
+      transform: translateY(0) scale(1);
+    }
+    #modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.2rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.2s;
+      line-height: 1;
+      padding: 0.2rem 0.4rem;
+      border-radius: 50%;
+    }
+    #modal-close:hover {
+      color: var(--text-primary);
+      transform: rotate(90deg);
+    }
+    .modal-sign-header {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 1.6rem;
+    }
+    .modal-symbol-big {
+      font-size: 3.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 16px currentColor);
+    }
+    .modal-sign-title {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+    .modal-sign-subtitle {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      letter-spacing: 0.08em;
+    }
+    .modal-divider {
+      height: 1px;
+      background: var(--glass-border, rgba(255,255,255,0.1));
+      margin: 1.2rem 0;
+    }
+    .modal-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .modal-stat-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      text-align: center;
+    }
+    .modal-stat-box label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.52rem;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .modal-stat-box p {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      margin: 0;
+    }
+    .modal-section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin: 1.4rem 0 0.7rem;
+    }
+    .modal-character-block {
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--modal-color, #aaa);
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+    .modal-character-block strong {
+      color: var(--modal-color, #aaa);
+      font-weight: 600;
+    }
+    .modal-traits-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .modal-trait-pill {
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      border: 1px solid transparent;
+    }
+    .modal-trait-pill.positive {
+      background: rgba(255,255,255,0.05);
+      border-color: var(--modal-color, #aaa);
+      color: var(--modal-color, #aaa);
+    }
+    .modal-trait-pill.shadow {
+      background: rgba(255,255,255,0.03);
+      border-color: rgba(255,255,255,0.15);
+      color: var(--text-muted);
+    }
+    .modal-compatibility-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .compat-tag {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      color: var(--text-secondary);
+    }
+    @media (max-width: 500px) {
+      .modal-stats-row { grid-template-columns: 1fr 1fr; }
+      .modal-sign-title { font-size: 1.5rem; }
+      #zodiac-modal { padding: 2rem 1.2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div><div id="cursor-ring"></div>
+  <div id="loader"><div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div><div class="loader-text">COSMIC IDENTITY</div><div class="loader-sub">Reading the stars...</div></div>
+
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><span class="star-icon">⭐</span>STELLAR GUIDE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="skyfinder.html">Sky Finder</a></li>
+      <li><a href="identity.html" class="active">Cosmic Identity</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-ci"></div>
+    <button id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a><a href="skyfinder.html">🔭 Sky Finder</a>
+    <a href="identity.html">✨ Identity</a><a href="favourites.html">❤️ Favourites</a><a href="contact.html">📞 Contact</a>
+  </div>
+
+  <div class="page-hero">
+    <div class="section-label reveal">✦ self discovery</div>
+    <h1 class="hero-title reveal" style="font-size:clamp(2rem,7vw,5rem);animation:none;opacity:1">Cosmic Identity</h1>
+    <p class="hero-subtitle reveal" style="animation:none;opacity:1;margin-top:0.5rem">Uncover your zodiac sign, element, traits & Vedic Nakshatra</p>
+  </div>
+
+  <section class="section" style="padding-top:1rem">
+    <div class="identity-form reveal">
+      <div class="form-group">
+        <label>DATE OF BIRTH</label>
+        <input type="date" id="dob" style="width:100%;padding:0.8rem 1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;color:var(--text-primary);font-family:'Jost';outline:none;">
+      </div>
+      <div class="form-group">
+        <label>TIME OF BIRTH (Optional — for Nakshatra calculation)</label>
+        <input type="time" id="tob" style="width:100%;padding:0.8rem 1rem;background:var(--glass);border:1px solid var(--glass-border);border-radius:10px;color:var(--text-primary);font-family:'Jost';outline:none;">
+      </div>
+      <button class="btn-find" onclick="revealIdentity()">✨ Reveal My Cosmic Identity</button>
+    </div>
+
+    <div class="identity-result" id="identity-result">
+      <div class="zodiac-card-big" id="zodiac-card">
+        <div class="zodiac-symbol" id="z-symbol"></div>
+        <div class="zodiac-name" id="z-name"></div>
+        <div class="zodiac-dates" id="z-dates"></div>
+        <div class="section-divider" style="margin:1.5rem auto"></div>
+        <div class="zodiac-grid">
+          <div class="zodiac-stat"><label>ELEMENT</label><p id="z-element"></p></div>
+          <div class="zodiac-stat"><label>RULING PLANET</label><p id="z-ruling"></p></div>
+          <div class="zodiac-stat"><label>CONSTELLATION</label><p id="z-const"></p></div>
+        </div>
+        <div class="section-label" style="margin:1.5rem 0 0.8rem">✦ YOUR TRAITS</div>
+        <div class="traits-wrap" id="z-traits"></div>
+        <div class="nakshatra-section" id="nakshatra-sec">
+          <div class="nakshatra-title">🌙 Your Vedic Nakshatra</div>
+          <div id="nakshatra-info"></div>
+        </div>
+        <div style="margin-top:2rem;text-align:center">
+          <a href="favourites.html" class="btn-outline" style="display:inline-block">❤️ View Your Favourites</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Zodiac Overview -->
+  <section class="section" id="zodiac-overview">
+    <div class="section-header reveal">
+      <div class="section-label">✦ zodiac guide</div>
+      <h2 class="section-title">The Twelve Signs of the Zodiac</h2>
+      <p style="font-family:'Jost';font-size:0.82rem;color:var(--text-muted);margin-top:0.5rem;letter-spacing:0.06em">✦ Click any sign to explore your character & behaviour</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="cards-grid" id="zodiac-grid" style="max-width:1100px;margin:0 auto"></div>
+  </section>
+
+  <!-- Character Modal -->
+  <div id="zodiac-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-sign-name">
+    <div id="zodiac-modal">
+      <button id="modal-close" onclick="closeZodiacModal()" aria-label="Close">✕</button>
+      <div class="modal-sign-header">
+        <div class="modal-symbol-big" id="modal-symbol"></div>
+        <div>
+          <div class="modal-sign-title" id="modal-sign-name"></div>
+          <div class="modal-sign-subtitle" id="modal-dates"></div>
+        </div>
+      </div>
+      <div class="modal-stats-row">
+        <div class="modal-stat-box">
+          <label>ELEMENT</label>
+          <p id="modal-element"></p>
+        </div>
+        <div class="modal-stat-box">
+          <label>RULING PLANET</label>
+          <p id="modal-ruling"></p>
+        </div>
+        <div class="modal-stat-box">
+          <label>MODALITY</label>
+          <p id="modal-modality"></p>
+        </div>
+      </div>
+      <div class="modal-divider"></div>
+      <div class="modal-section-label">✦ Core Character</div>
+      <div class="modal-character-block" id="modal-core"></div>
+      <div class="modal-section-label">✦ How They Behave in Relationships</div>
+      <div class="modal-character-block" id="modal-relationships"></div>
+      <div class="modal-section-label">✦ At Work & Ambitions</div>
+      <div class="modal-character-block" id="modal-work"></div>
+      <div class="modal-section-label">✦ Shadow Side</div>
+      <div class="modal-character-block" id="modal-shadow"></div>
+      <div class="modal-section-label">✦ Strengths</div>
+      <div class="modal-traits-grid" id="modal-positive-traits"></div>
+      <div class="modal-section-label">✦ Blind Spots</div>
+      <div class="modal-traits-grid" id="modal-shadow-traits"></div>
+      <div class="modal-section-label">✦ Most Compatible With</div>
+      <div class="modal-compatibility-row" id="modal-compat"></div>
+    </div>
+  </div>
+
+  <footer style="position:relative;z-index:1;border-top:1px solid var(--glass-border);padding:1.5rem;text-align:center">
+    <p style="font-family:'Jost';color:var(--text-muted);font-size:0.8rem">© 2025 Stellar Guide · <a href="index.html" style="color:var(--accent-blue)">Back to Home</a></p>
+  </footer>
+  <div id="toast"></div>
+
+  <script src="constellations.js"></script>
+  <script src="page-utils.js"></script>
+  <script>
+    // ─────────────────────────────────────────────
+    //  DETAILED CHARACTER DATA PER ZODIAC SIGN
+    // ─────────────────────────────────────────────
+    const zodiacCharacter = {
+      Aries: {
+        modality: "Cardinal",
+        core: "<strong>Aries</strong> is the first spark of the zodiac — raw, unfiltered, and brilliantly alive. People born under this sign carry an almost electric vitality; they are the ones who act while others are still deliberating. Governed by Mars, the planet of drive and desire, Aries brings warrior energy into everything they touch. They are natural pioneers — fearless in the face of the unknown, always chasing the horizon. Their enthusiasm is infectious, their courage rarely questioned. At heart, an Aries is a child who never stopped believing the world was theirs to conquer.",
+        relationships: "In love and friendship, <strong>Aries gives fully and passionately</strong>. They fall fast, pursue boldly, and expect reciprocal intensity. They thrive on a partner who can match their fire — someone intellectually sharp, emotionally present, and never boring. They struggle with relationships that feel slow or unappreciative. Arguments can be fierce but short-lived; Aries rarely holds grudges. They are among the most loyal signs once they commit, fiercely protective of those they love.",
+        work: "<strong>Aries excels where independence and initiative matter.</strong> They are natural leaders — not always the most patient managers, but visionary starters who inject momentum into stagnant teams. Entrepreneurship suits them deeply. They work best with autonomy, defined challenges, and quick feedback loops. Routine is their enemy; novelty is their fuel. They are competitive by nature and driven by the thrill of being first.",
+        shadow: "The shadow of Aries is <strong>impulsivity and impatience</strong>. Their need to act before thinking can lead to avoidable mistakes — words said in anger, decisions made without full information, bridges burned in a moment of frustration. They can be self-centred without realising it, prioritising their own needs and pace over others'. Learning to slow down, listen deeply, and finish what they start is the great life work of an Aries.",
+        positive: ["Courageous", "Determined", "Honest", "Energetic", "Passionate", "Natural leader", "Optimistic"],
+        shadow_traits: ["Impulsive", "Short-tempered", "Self-centred", "Impatient", "Reckless"],
+        compatible: ["Leo", "Sagittarius", "Gemini", "Aquarius"]
+      },
+      Taurus: {
+        modality: "Fixed",
+        core: "<strong>Taurus</strong> is the embodiment of earthy, sensuous solidity. Ruled by Venus, planet of beauty and love, Taurus people possess a deep appreciation for the pleasures of the physical world — art, food, nature, comfort, and beauty in all its forms. They move slowly and deliberately, building their life with patience and care. There is something deeply trustworthy about them; their presence feels like solid ground. They do not rush — not because they lack ambition, but because they understand that lasting things take time.",
+        relationships: "In relationships, <strong>Taurus is devoted, consistent, and deeply sensual</strong>. They show love through physical presence, acts of service, and quiet loyalty rather than grand declarations. They take time to open up, but once they do, they invest completely. They need security and stability in love — unpredictability unnerves them. They are among the most faithful partners in the zodiac. Their love language is often touch, quality time, and creating a beautiful shared life.",
+        work: "<strong>Taurus is remarkably productive when working toward something meaningful.</strong> They are methodical and thorough, rarely cutting corners. They excel in fields that blend creativity with practicality — finance, design, architecture, culinary arts, or music. They are reliable team members and often the one everyone turns to for steady, sensible judgement. They are motivated by security and the satisfaction of building something real.",
+        shadow: "The shadow of Taurus is <strong>stubbornness and resistance to change</strong>. Once they have made up their mind or established their comfort, shifting them is a monumental effort. They can become possessive — of people, of routines, of material security. Jealousy and resentment can fester quietly before erupting. Their patience, one of their greatest gifts, can also become inertia — a resistance to growth that keeps them in situations long past their expiry.",
+        positive: ["Reliable", "Patient", "Devoted", "Practical", "Sensual", "Steadfast", "Resourceful"],
+        shadow_traits: ["Stubborn", "Possessive", "Materialistic", "Resistant to change", "Jealous"],
+        compatible: ["Virgo", "Capricorn", "Cancer", "Pisces"]
+      },
+      Gemini: {
+        modality: "Mutable",
+        core: "<strong>Gemini</strong> is the zodiac's great communicator and intellectual explorer. Ruled by Mercury, planet of the mind and speech, Gemini people are quicksilver thinkers — curious, adaptable, and endlessly fascinated by ideas, people, and connections. They are often brilliant conversationalists who can hold their own on almost any topic. Their minds move rapidly, jumping from idea to idea, and they rarely stay still for long. At their best, they are the spark in any room — witty, warm, and magnetically alive.",
+        relationships: "Gemini needs <strong>mental stimulation above all else in relationships</strong>. A partner who can surprise them intellectually, engage playfully, and allow them breathing room will keep them endlessly captivated. They are affectionate and fun in love, bringing lightness and laughter. However, they can seem emotionally inconsistent — their feelings are real, but they process them through the mind rather than the heart. Deep emotional intimacy takes longer for them to reach, but once they do, they are genuinely devoted.",
+        work: "<strong>Gemini thrives in fast-paced, intellectually varied environments.</strong> Writing, journalism, teaching, marketing, and technology all appeal to their communication skills and love of information. They adapt quickly to change and often wear multiple professional hats. Their weakness at work is follow-through — their enthusiasm can wane once the novelty fades. Pairing with detail-oriented collaborators helps them bring their brilliant ideas to completion.",
+        shadow: "The shadow of Gemini is <strong>inconsistency and superficiality</strong>. Their many-faceted nature can make them seem unreliable or two-faced — not from malice, but from a genuine difficulty choosing a single direction. They can talk around their feelings rather than facing them, and their restlessness can lead them to flee depth for the safety of light engagement. Learning to settle, commit, and sit with discomfort is the inner challenge of every Gemini.",
+        positive: ["Witty", "Adaptable", "Curious", "Sociable", "Quick-minded", "Versatile", "Charming"],
+        shadow_traits: ["Inconsistent", "Anxious", "Indecisive", "Superficial", "Scattered"],
+        compatible: ["Libra", "Aquarius", "Aries", "Leo"]
+      },
+      Cancer: {
+        modality: "Cardinal",
+        core: "<strong>Cancer</strong> is the heart of the zodiac — intuitive, deeply feeling, and profoundly connected to memory and belonging. Ruled by the Moon, Cancer people are creatures of ebb and flow, their inner world rich with emotion, imagination, and fierce care for those they love. They have an almost psychic attunement to the emotional atmosphere around them, often sensing what others feel before it is spoken. Home — as a physical space and as a feeling — is sacred to them. They nurture instinctively and love with a depth that is both their greatest strength and their greatest vulnerability.",
+        relationships: "Cancer loves <strong>completely, protectively, and sometimes overwhelmingly</strong>. They give everything in their closest relationships and expect the same in return. Emotional security is everything — they need to feel safe before they can truly open up. They are among the most loyal and devoted partners in the zodiac. However, they can struggle with letting go of old wounds, carrying past hurts into present relationships. When they feel secure and loved, they become the warmest, most nurturing presence imaginable.",
+        work: "<strong>Cancer is driven by meaning rather than pure ambition.</strong> They excel in roles where they can care for or support others — healthcare, education, social work, cooking, counselling, or creative work with emotional depth. They are highly intuitive in business, often reading situations and people accurately. They can be surprisingly ambitious, especially when building something that feels like home — a family business, a close team, a meaningful project.",
+        shadow: "The shadow of Cancer is <strong>emotional withdrawal and holding on too tightly</strong>. When hurt, they retreat into their shell — sometimes for too long. They can become clingy, smothering those they love with well-intentioned but overwhelming attention. Mood swings can be intense, and they sometimes use emotional manipulation unconsciously when they feel unsafe. Learning to set healthy emotional limits while staying open is their deepest work.",
+        positive: ["Loyal", "Empathetic", "Nurturing", "Intuitive", "Tenacious", "Creative", "Protective"],
+        shadow_traits: ["Moody", "Clingy", "Pessimistic", "Holds grudges", "Over-sensitive"],
+        compatible: ["Scorpio", "Pisces", "Taurus", "Virgo"]
+      },
+      Leo: {
+        modality: "Fixed",
+        core: "<strong>Leo</strong> is the zodiac's great performer — regal, radiant, and born with an inner fire that draws others into orbit. Ruled by the Sun, Leo people carry a natural warmth and generosity that is genuinely captivating. They are the friends who make you feel seen, the leaders who inspire loyalty, the creators whose passion is contagious. They have a deep need to express themselves — artistically, romantically, personally — and a gift for making the ordinary feel theatrical and alive. At their brightest, Leo embodies big-hearted courage.",
+        relationships: "Leo loves <strong>grandly, loyally, and with their whole heart</strong>. They are romantic in the fullest sense — devoted to creating memorable moments, expressing affection openly, and making their loved ones feel like royalty. In return, they need admiration, appreciation, and recognition; a partner who takes them for granted will quickly find Leo's warmth cooling. They are fiercely protective of those they love. As a friend, Leo is generous almost to a fault.",
+        work: "<strong>Leo is born to lead and to be seen.</strong> They thrive in roles where their talents are visible — performance, leadership, entrepreneurship, fashion, entertainment, or public life. They bring charisma and inspiration to any team. Their weakness is ego — they can struggle with criticism and may need to be the centre of attention more than is helpful. When their self-confidence is healthy rather than defensive, there is almost no limit to what they can achieve.",
+        shadow: "The shadow of Leo is <strong>arrogance and the hunger for validation</strong>. When insecure, their need for recognition can become demanding; they may dominate conversations, dismiss others' contributions, or perform loyalty rather than feel it. Their pride makes it hard to admit mistakes. The deepest challenge for Leo is learning that their worth is not dependent on applause — that they can shine without diminishing those around them.",
+        positive: ["Generous", "Warm-hearted", "Creative", "Passionate", "Loyal", "Charismatic", "Bold"],
+        shadow_traits: ["Arrogant", "Stubborn", "Attention-seeking", "Domineering", "Vain"],
+        compatible: ["Aries", "Sagittarius", "Gemini", "Libra"]
+      },
+      Virgo: {
+        modality: "Mutable",
+        core: "<strong>Virgo</strong> is the zodiac's quiet perfectionist — precise, perceptive, and profoundly thoughtful. Ruled by Mercury, Virgo people are gifted with a razor-sharp analytical mind that notices what others miss. They are deeply devoted to improvement — of themselves, their work, and their environment. There is a real elegance to Virgo: understated, capable, and always more interesting on closer inspection. They show their love through doing — through fixing, helping, preparing, and paying attention to the small things that make a difference.",
+        relationships: "Virgo is <strong>quietly devoted and deeply attentive</strong> in relationships. They show love through acts of service — remembering the small details, solving practical problems, being consistently reliable. They are not always effusive emotionally, but their commitment runs deep. They need a partner who appreciates nuance and consistency over dramatic gestures. Virgo can be self-critical and may project that onto those close to them; learning to relax their standards is the key to their most fulfilling relationships.",
+        work: "<strong>Virgo is among the most capable and hardworking signs.</strong> They excel where precision matters — healthcare, science, writing, editing, data analysis, engineering, or any field requiring sustained attention. They are excellent problem-solvers with a gift for systems and process. Their challenge at work is perfectionism that becomes paralysis — the endless refinement that delays completion. They are outstanding support figures and often the quiet backbone of any team.",
+        shadow: "The shadow of Virgo is <strong>self-criticism and anxious over-analysis</strong>. They can become trapped in loops of worry, overthinking situations until the pleasure is gone. Their high standards, when turned inward, can erode self-worth. They may become critical of others not from malice but from a deep desire for things to be done right. Developing trust — in themselves, in the process, and in others — is Virgo's lifelong invitation.",
+        positive: ["Analytical", "Loyal", "Kind", "Diligent", "Precise", "Practical", "Intelligent"],
+        shadow_traits: ["Overcritical", "Anxious", "Perfectionist", "Worrisome", "Picky"],
+        compatible: ["Taurus", "Capricorn", "Cancer", "Scorpio"]
+      },
+      Libra: {
+        modality: "Cardinal",
+        core: "<strong>Libra</strong> is the zodiac's great seeker of harmony, beauty, and justice. Ruled by Venus, Libra people are gifted with a natural aesthetic sense and a deep commitment to fairness. They are charming, socially graceful, and possess an innate ability to see all sides of any situation. They move through the world with diplomacy and grace, building bridges where others build walls. At heart, Libra is a romantic idealist — a dreamer who believes in a world of beauty, balance, and mutual respect.",
+        relationships: "Libra is <strong>at their most alive in partnership</strong>. They thrive in close, intimate connection and bring thoughtfulness, romance, and an almost enchanting attentiveness to their relationships. They are natural peacemakers who will go out of their way to avoid conflict — sometimes at the cost of their own needs. A partner who is decisive, emotionally articulate, and appreciates beauty will find in Libra an endlessly devoted companion. They are loving, fair, and deeply invested in the health of their relationships.",
+        work: "<strong>Libra excels in roles that require judgement, aesthetics, or people skills.</strong> Law, diplomacy, design, art direction, public relations, counselling, and fashion all suit their talents. They are natural mediators and negotiators. Their challenge at work is decision paralysis — weighing options so thoroughly that action stalls. They work best when given a clear brief and trusted collaborators. They bring beauty and civility to every workspace.",
+        shadow: "The shadow of Libra is <strong>indecision and people-pleasing</strong>. Their desire to avoid conflict can make them avoidant of necessary confrontation, leading to resentment building quietly beneath a polished surface. They may agree outwardly while disagreeing inwardly, creating a subtle inauthenticity. Their sense of self can become entangled with how others see them. Learning to hold their own perspective firmly, even when it creates discomfort, is Libra's great lesson.",
+        positive: ["Diplomatic", "Gracious", "Fair-minded", "Charming", "Cooperative", "Romantic", "Artistic"],
+        shadow_traits: ["Indecisive", "Avoidant", "People-pleasing", "Superficial", "Vain"],
+        compatible: ["Gemini", "Aquarius", "Leo", "Sagittarius"]
+      },
+      Scorpio: {
+        modality: "Fixed",
+        core: "<strong>Scorpio</strong> is the zodiac's deepest diver — intense, magnetic, and profoundly perceptive. Ruled by Pluto and Mars, Scorpio people are drawn to the hidden, the transformative, and the true. They see through surface-level presentations with unnerving clarity. They feel everything at full volume, even when showing nothing. There is a powerful magnetism about them — an aliveness that is difficult to ignore. At their best, Scorpio is a force of extraordinary regeneration: the person who has been through fire and emerged not diminished, but luminous.",
+        relationships: "Scorpio loves <strong>with terrifying depth and total commitment</strong>. When they choose you, they choose completely — with all the intensity of their nature. They are fiercely loyal and deeply protective. But trust is paramount: betray a Scorpio and the relationship may not survive. They need intimacy that is real, not performed — they will probe for depth and flee from the superficial. In a secure relationship, Scorpio is a passionate, intuitive, and transformatively supportive partner.",
+        work: "<strong>Scorpio is relentless in pursuit of their goals.</strong> They excel in fields that require investigation, depth, or transformation — psychology, research, surgery, finance, law enforcement, detective work, or strategic leadership. They are excellent in crisis situations, remaining calm when others panic. Their focus is formidable when aligned with purpose. Power and control are important to them — they work best with autonomy and full creative ownership.",
+        shadow: "The shadow of Scorpio is <strong>jealousy, control, and the capacity for destructive revenge</strong>. When wounded, their pain runs so deep that retaliation can become consuming. They can be secretive to the point of isolation, withholding themselves even from those who love them. The fear of vulnerability — of being truly known — can make them emotionally unavailable despite their intensity. Their lifelong invitation is to trust enough to be truly seen, and to transform pain rather than weaponise it.",
+        positive: ["Resourceful", "Brave", "Determined", "Perceptive", "Loyal", "Passionate", "Magnetic"],
+        shadow_traits: ["Jealous", "Manipulative", "Secretive", "Vengeful", "Obsessive"],
+        compatible: ["Cancer", "Pisces", "Virgo", "Capricorn"]
+      },
+      Sagittarius: {
+        modality: "Mutable",
+        core: "<strong>Sagittarius</strong> is the zodiac's great adventurer and philosopher — freedom-loving, optimistic, and endlessly curious about the world and its meanings. Ruled by Jupiter, planet of expansion and wisdom, Sagittarius people have a seemingly inexhaustible enthusiasm for life. They are seekers: of truth, of experience, of the wide open horizon. There is a joy to them that is genuinely infectious, a sense that life is an extraordinary gift best lived at full volume. They are the friends who push you to try something new, the dreamers who actually go.",
+        relationships: "Sagittarius <strong>brings adventure, laughter, and genuine warmth to relationships</strong>. They are fun, generous, and idealistic in love. They need a partner who shares their love of growth, travel, and philosophical conversation — someone who won't try to cage them. Freedom is non-negotiable; they give and require space. They can be brutally honest, sometimes without realising the impact. But their honesty comes from a deep commitment to authenticity. In a relationship that honours their independence, they are loyal, joyful, and deeply devoted.",
+        work: "<strong>Sagittarius is inspired by big ideas and sweeping visions.</strong> They thrive in careers with variety, travel, or philosophical depth — education, publishing, journalism, law, travel, spirituality, or entrepreneurship. They are excellent at launching things and inspiring others. Their challenge is sustained follow-through: once the initial excitement fades, routine bores them profoundly. They work best when they have meaningful independence and a sense that their work connects to something larger.",
+        shadow: "The shadow of Sagittarius is <strong>recklessness and a lack of follow-through</strong>. Their love of freedom can become irresponsibility — promising more than they deliver, leaving projects unfinished, or running from commitment when it feels constraining. Their famous honesty can shade into tactlessness, delivering truth like a dart without considering the impact. The work for Sagittarius is learning that real freedom comes from depth, not escape — that commitment, chosen freely, expands rather than limits.",
+        positive: ["Generous", "Idealistic", "Adventurous", "Optimistic", "Honest", "Philosophical", "Humorous"],
+        shadow_traits: ["Impatient", "Tactless", "Unreliable", "Over-promising", "Restless"],
+        compatible: ["Aries", "Leo", "Libra", "Aquarius"]
+      },
+      Capricorn: {
+        modality: "Cardinal",
+        core: "<strong>Capricorn</strong> is the zodiac's great builder — patient, ambitious, and possessed of a quiet, dignified seriousness that commands respect. Ruled by Saturn, planet of discipline and structure, Capricorn people have a deep understanding of time, effort, and the value of things earned. They are often old souls, carrying a sense of responsibility and self-sufficiency from an early age. There is an understated quality to them — they rarely shout about their achievements, but the evidence speaks clearly. They build slowly, carefully, and for keeps.",
+        relationships: "Capricorn is <strong>reserved but deeply loyal in relationships</strong>. They show love through reliability, providing, and building a secure life together. They may not be the most outwardly expressive emotionally, but their devotion is unwavering. They take relationships seriously — Capricorn does not enter or exit love casually. They need a partner who respects their drive and understands that their work is an expression of care. When truly committed, they are among the most dependable and devoted partners.",
+        work: "<strong>Capricorn is extraordinarily driven in the realm of career and achievement.</strong> They set long-term goals and pursue them with rare discipline. Leadership roles suit them well: business, finance, law, government, engineering, or any field that rewards sustained effort and strategic thinking. They are excellent managers who lead by example. Their challenge is work-life balance — they can pour so much into achievement that personal life is neglected.",
+        shadow: "The shadow of Capricorn is <strong>rigidity, coldness, and the conflation of worth with productivity</strong>. They can become so achievement-focused that they lose connection to joy, play, and emotional intimacy. Their judgement of others (and themselves) by standards of success can create distance. They can be condescending toward those they perceive as lacking ambition. The invitation for Capricorn is to discover that they are enough simply as they are — that rest, softness, and connection are not weaknesses.",
+        positive: ["Disciplined", "Responsible", "Ambitious", "Practical", "Patient", "Loyal", "Reliable"],
+        shadow_traits: ["Cold", "Rigid", "Condescending", "Pessimistic", "Workaholic"],
+        compatible: ["Taurus", "Virgo", "Scorpio", "Pisces"]
+      },
+      Aquarius: {
+        modality: "Fixed",
+        core: "<strong>Aquarius</strong> is the zodiac's great visionary and humanitarian — original, progressive, and unwilling to be defined by convention. Ruled by Uranus, planet of innovation and rebellion, Aquarius people see the world not as it is but as it could be. They are ahead of their time in thought and sensibility, often proposing ideas that only later become accepted wisdom. There is an electric quality to them — unpredictable, interesting, and always thinking about the collective good. They are the friends who change your mind about something important.",
+        relationships: "Aquarius approaches <strong>love as both a meeting of minds and a humanitarian alliance</strong>. They need intellectual equality above all else — a partner who is interesting, independent, and who gives them the space to remain themselves. They can seem emotionally detached in the way they process feelings through ideas rather than raw sensation. But their love, though unusual in expression, is genuine and enduring. They are loyal to the friends and partners they truly choose, showing up in unexpected ways with extraordinary consistency.",
+        work: "<strong>Aquarius is at their best when working toward something that matters.</strong> Technology, social activism, science, design, politics, or any field where they can innovate and improve the world suits them. They are unconventional thinkers and often the source of the most original ideas in any team. They resist rigid hierarchies and arbitrary authority. They work best with creative freedom and a sense that their contribution serves a larger purpose.",
+        shadow: "The shadow of Aquarius is <strong>emotional detachment and stubbornness disguised as principle</strong>. For all their love of humanity in the abstract, they can struggle with individual emotional intimacy — keeping people at arm's length even when they wish for closeness. Their commitment to their own ideas can become inflexibility, dismissing contrary views as simply wrong. The work for Aquarius is learning to meet people where they are — bringing their brilliant vision into close, warm human contact.",
+        positive: ["Progressive", "Original", "Independent", "Humanitarian", "Innovative", "Loyal", "Visionary"],
+        shadow_traits: ["Emotionally distant", "Stubborn", "Aloof", "Unpredictable", "Contrary"],
+        compatible: ["Gemini", "Libra", "Sagittarius", "Aries"]
+      },
+      Pisces: {
+        modality: "Mutable",
+        core: "<strong>Pisces</strong> is the zodiac's great dreamer and mystic — compassionate, intuitive, and living with one foot in the visible world and one in something far more luminous. Ruled by Neptune, planet of imagination and transcendence, Pisces people feel the world with extraordinary sensitivity. They are often deeply artistic, spiritually attuned, and possessed of an empathy that borders on the psychic. There is a dissolving quality to them — they absorb the moods and energies of those around them, both a gift and a burden. At their best, Pisces is pure tenderness.",
+        relationships: "Pisces loves <strong>with boundless compassion and romantic idealism</strong>. They give generously, sometimes to the point of losing themselves entirely in a relationship. They are deeply romantic and feel love as an almost spiritual experience. They need a partner who is both grounded and gentle — someone who will protect their sensitivity while supporting their dreams. They can idealise partners, seeing them as they wish them to be rather than as they are. Their love is genuinely beautiful, but they must learn to hold healthy limits.",
+        work: "<strong>Pisces flourishes in creative, healing, or spiritual fields.</strong> Music, art, film, dance, poetry, psychology, medicine, or social work all suit their exceptional empathy and creative depth. They are imaginative problem-solvers who approach challenges intuitively. Their challenge is the practical world — deadlines, routine, and office politics can drain their energy quickly. They work best with compassionate leaders who allow flexibility and value emotional intelligence.",
+        shadow: "The shadow of Pisces is <strong>escapism and the dissolution of self</strong>. When overwhelmed, they flee — into fantasy, substances, excessive dreaming, or self-sabotage. Their deep sensitivity, without sufficient protection, can become victimhood. They can be so attuned to others' pain that they neglect their own needs entirely. Boundaries — knowing where they end and others begin — is the central work of every Pisces. Learning to channel their boundless compassion inward too is their greatest liberation.",
+        positive: ["Compassionate", "Artistic", "Intuitive", "Gentle", "Wise", "Empathetic", "Imaginative"],
+        shadow_traits: ["Escapist", "Over-trusting", "Fearful", "Boundary-less", "Victim mentality"],
+        compatible: ["Cancer", "Scorpio", "Taurus", "Capricorn"]
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = JSON.parse(localStorage.getItem('sg_user')||'null');
+      const navCI = document.getElementById('nav-ci');
+      if (navCI) {
+        renderAuthNav(navCI, user);
+      }
+      renderZodiacOverview();
+
+      // Close modal on overlay click
+      document.getElementById('zodiac-modal-overlay').addEventListener('click', function(e) {
+        if (e.target === this) closeZodiacModal();
+      });
+      // Close on Escape
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeZodiacModal();
+      });
+    });
+
+    // ─────────────────────────────────────────────
+    //  CORRECTED NAKSHATRA CALCULATION
+    //  Uses a solar-longitude approximation when no
+    //  birth time is given; with birth time it adjusts
+    //  the sidereal Moon position estimate.
+    // ─────────────────────────────────────────────
+    function getMoonLongitude(date, timeStr) {
+      // Reference: Julian Day calculation and approximate Moon longitude
+      const year  = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day   = date.getDate();
+
+      // Parse time fraction of day
+      let dayFrac = 0.5; // noon default
+      if (timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
+        dayFrac = (h * 60 + m) / 1440;
+      }
+
+      // Julian Day Number (integer part)
+      const a = Math.floor((14 - month) / 12);
+      const y = year + 4800 - a;
+      const mAdj = month + 12 * a - 3;
+      const JD = day + Math.floor((153 * mAdj + 2) / 5) + 365 * y
+                 + Math.floor(y / 4) - Math.floor(y / 100)
+                 + Math.floor(y / 400) - 32045 + dayFrac - 0.5;
+
+      // Days since J2000.0
+      const T = (JD - 2451545.0) / 36525.0;
+
+      // Moon's mean longitude (degrees)
+      let L = 218.3164477 + 481267.88123421 * T;
+      // Moon's mean anomaly
+      let M = 134.9633964 + 477198.8675055 * T;
+      // Sun's mean anomaly
+      let Ms = 357.5291092 + 35999.0502909 * T;
+      // Moon's argument of latitude
+      let F = 93.2720950 + 483202.0175233 * T;
+      // Moon's mean elongation
+      let D = 297.8501921 + 445267.1114034 * T;
+
+      // Convert to radians
+      const r = Math.PI / 180;
+      M  = M  * r; Ms = Ms * r; F = F * r; D = D * r;
+
+      // Major perturbation corrections (degrees)
+      const correction =
+          6.288774 * Math.sin(M)
+        + 1.274027 * Math.sin(2*D - M)
+        + 0.658314 * Math.sin(2*D)
+        + 0.213618 * Math.sin(2*M)
+        - 0.185116 * Math.sin(Ms)
+        - 0.114332 * Math.sin(2*F)
+        + 0.058793 * Math.sin(2*D - 2*M)
+        + 0.057066 * Math.sin(2*D - Ms - M)
+        + 0.053322 * Math.sin(2*D + M)
+        + 0.045758 * Math.sin(2*D - Ms)
+        - 0.040923 * Math.sin(Ms - M)
+        - 0.034720 * Math.sin(D)
+        - 0.030383 * Math.sin(Ms + M);
+
+      let moonLong = (L + correction) % 360;
+      if (moonLong < 0) moonLong += 360;
+
+      // Apply Lahiri ayanamsha (sidereal correction ≈ 23.85° for modern era, refined)
+      const ayanamsha = 23.85 + 0.014 * T; // approximate Lahiri
+      let siderealLong = moonLong - ayanamsha;
+      if (siderealLong < 0) siderealLong += 360;
+
+      return siderealLong;
+    }
+
+    function getNakshatraFromLongitude(longitude) {
+      // Each Nakshatra spans exactly 360/27 = 13.333...°
+      const nakshatraSpan = 360 / 27;
+      const num = Math.floor(longitude / nakshatraSpan); // 0-based index
+      return Math.min(num, 26); // clamp to 0–26
+    }
+
+    function getZodiacSign(month, day) {
+      const signs = [
+        {sign:'Capricorn',start:[12,22],end:[1,19]},{sign:'Aquarius',start:[1,20],end:[2,18]},
+        {sign:'Pisces',start:[2,19],end:[3,20]},{sign:'Aries',start:[3,21],end:[4,19]},
+        {sign:'Taurus',start:[4,20],end:[5,20]},{sign:'Gemini',start:[5,21],end:[6,20]},
+        {sign:'Cancer',start:[6,21],end:[7,22]},{sign:'Leo',start:[7,23],end:[8,22]},
+        {sign:'Virgo',start:[8,23],end:[9,22]},{sign:'Libra',start:[9,23],end:[10,22]},
+        {sign:'Scorpio',start:[10,23],end:[11,21]},{sign:'Sagittarius',start:[11,22],end:[12,21]}
+      ];
+      for (const s of signs) {
+        const [sm,sd]=s.start, [em,ed]=s.end;
+        if(sm===em){if(month===sm&&day>=sd||month===em&&day<=ed)return s.sign;}
+        else if(sm>em){if(month===sm&&day>=sd||month===em&&day<=ed)return s.sign;}
+        else{if((month===sm&&day>=sd)||(month===em&&day<=ed)||(month>sm&&month<em))return s.sign;}
+      }
+      return 'Capricorn';
+    }
+
+    function revealIdentity() {
+      const dob = document.getElementById('dob').value;
+      const tob = document.getElementById('tob').value;
+      if (!dob) { showToast('Please enter your date of birth'); return; }
+      const date = new Date(dob);
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      const signName = getZodiacSign(month, day);
+      const zodiac = zodiacSigns.find(z => z.sign === signName);
+      if (!zodiac) return;
+
+      // ── Nakshatra calculation ──
+      // The Moon moves ~12–14° per day. Without birth time we sample midnight,
+      // noon and end-of-day to find all Nakshatras the Moon could occupy that day.
+      const nakshatraSpan = 360 / 27; // 13.333...°
+
+      let nkHtml = '';
+
+      if (tob) {
+        // ── EXACT: birth time given → single definitive Nakshatra ──
+        const moonLongitude = getMoonLongitude(date, tob);
+        const nakshatraIdx  = getNakshatraFromLongitude(moonLongitude);
+        const nakshatra     = nakshatras[nakshatraIdx];
+
+        nkHtml = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+            <div><div class="modal-field">
+              <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">NAKSHATRA</label>
+              <p style="font-family:'Cinzel';color:var(--accent-gold);font-size:1.2rem">${nakshatra.name}</p>
+            </div></div>
+            <div><div class="modal-field">
+              <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">DEITY</label>
+              <p style="font-family:'Jost';color:var(--text-primary)">${nakshatra.deity}</p>
+            </div></div>
+            <div><div class="modal-field">
+              <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">SYMBOL</label>
+              <p style="font-family:'Jost';color:var(--text-primary)">${nakshatra.symbol}</p>
+            </div></div>
+            <div><div class="modal-field">
+              <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">NAKSHATRA No.</label>
+              <p style="font-family:'Jost';color:var(--text-primary)">${nakshatra.number} of 27</p>
+            </div></div>
+          </div>
+          <div style="font-family:'Jost';color:var(--text-secondary);font-size:0.85rem">
+            <strong style="color:var(--accent-gold)">Qualities:</strong> ${nakshatra.quality}
+          </div>
+          <div style="margin-top:0.8rem;font-family:'Jost';font-size:0.72rem;color:var(--text-muted);background:rgba(255,255,255,0.03);border-radius:8px;padding:0.6rem 0.8rem;border:1px solid rgba(255,255,255,0.06)">
+            🌙 Moon longitude: <strong style="color:var(--text-secondary)">${moonLongitude.toFixed(2)}°</strong> (sidereal) ÷ ${nakshatraSpan.toFixed(3)}° = Nakshatra ${nakshatraIdx + 1}
+            · Birth time used: <strong style="color:var(--text-secondary)">${tob}</strong>
+          </div>`;
+
+      } else {
+        // ── NO TIME: sample Moon at 00:00, 12:00 and 23:59 to find all possible Nakshatras ──
+        const checkTimes = ['00:00', '06:00', '12:00', '18:00', '23:59'];
+        const seenIdx = new Set();
+        for (const t of checkTimes) {
+          const idx = getNakshatraFromLongitude(getMoonLongitude(date, t));
+          seenIdx.add(idx);
+        }
+        const possibleNakshatras = [...seenIdx].sort((a,b)=>a-b).map(i => nakshatras[i]);
+
+        if (possibleNakshatras.length === 1) {
+          // Moon stayed in the same Nakshatra all day — show it as confirmed
+          const nk = possibleNakshatras[0];
+          nkHtml = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+              <div><div class="modal-field">
+                <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">NAKSHATRA</label>
+                <p style="font-family:'Cinzel';color:var(--accent-gold);font-size:1.2rem">${nk.name}</p>
+              </div></div>
+              <div><div class="modal-field">
+                <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">DEITY</label>
+                <p style="font-family:'Jost';color:var(--text-primary)">${nk.deity}</p>
+              </div></div>
+              <div><div class="modal-field">
+                <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">SYMBOL</label>
+                <p style="font-family:'Jost';color:var(--text-primary)">${nk.symbol}</p>
+              </div></div>
+              <div><div class="modal-field">
+                <label style="font-family:'Orbitron';font-size:0.6rem;color:var(--text-muted);letter-spacing:0.2em">NAKSHATRA No.</label>
+                <p style="font-family:'Jost';color:var(--text-primary)">${nk.number} of 27</p>
+              </div></div>
+            </div>
+            <div style="font-family:'Jost';color:var(--text-secondary);font-size:0.85rem">
+              <strong style="color:var(--accent-gold)">Qualities:</strong> ${nk.quality}
+            </div>
+            <div style="margin-top:0.8rem;font-family:'Jost';font-size:0.72rem;color:var(--text-muted);background:rgba(255,255,255,0.03);border-radius:8px;padding:0.6rem 0.8rem;border:1px solid rgba(255,255,255,0.06)">
+              ✅ The Moon remained in <strong style="color:var(--text-secondary)">${nk.name}</strong> throughout your birth date — this is your definitive Nakshatra.
+            </div>`;
+
+        } else {
+          // Moon crossed a boundary — show all possible Nakshatras as cards
+          nkHtml = `
+            <div style="margin-bottom:1rem;font-family:'Jost';font-size:0.82rem;color:var(--text-secondary);line-height:1.6;background:rgba(255,200,100,0.06);border:1px solid rgba(255,200,100,0.18);border-radius:10px;padding:0.75rem 1rem;">
+              ⚠️ The Moon transited through <strong style="color:var(--accent-gold)">${possibleNakshatras.length} Nakshatras</strong> on your birth date.
+              Without your birth time, we can't pinpoint which one is yours.
+              <strong style="color:var(--text-primary)">Add your birth time above</strong> for a precise result, or identify your Nakshatra below.
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.9rem;">
+              ${possibleNakshatras.map((nk, i) => `
+                <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:1rem 1.1rem;position:relative;overflow:hidden;">
+                  <div style="position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent-gold);opacity:${i===0?'0.9':'0.4'}"></div>
+                  <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
+                    <span style="font-family:'Cinzel';color:var(--accent-gold);font-size:1rem;font-weight:600">${nk.name}</span>
+                    <span style="font-family:'Orbitron';font-size:0.55rem;color:var(--text-muted);letter-spacing:0.15em;background:rgba(255,255,255,0.05);padding:0.2rem 0.5rem;border-radius:6px">No. ${nk.number} of 27</span>
+                    ${i === 0 ? `<span style="font-family:'Jost';font-size:0.68rem;color:var(--accent-gold);background:rgba(212,168,67,0.12);padding:0.15rem 0.5rem;border-radius:6px;border:1px solid rgba(212,168,67,0.3)">Most likely (if born early)</span>` : ''}
+                    ${i === possibleNakshatras.length - 1 && i > 0 ? `<span style="font-family:'Jost';font-size:0.68rem;color:var(--text-muted);background:rgba(255,255,255,0.05);padding:0.15rem 0.5rem;border-radius:6px;border:1px solid rgba(255,255,255,0.1)">If born later</span>` : ''}
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+                    <div>
+                      <div style="font-family:'Orbitron';font-size:0.52rem;color:var(--text-muted);letter-spacing:0.15em;margin-bottom:0.2rem">DEITY</div>
+                      <div style="font-family:'Jost';font-size:0.82rem;color:var(--text-primary)">${nk.deity}</div>
+                    </div>
+                    <div>
+                      <div style="font-family:'Orbitron';font-size:0.52rem;color:var(--text-muted);letter-spacing:0.15em;margin-bottom:0.2rem">SYMBOL</div>
+                      <div style="font-family:'Jost';font-size:0.82rem;color:var(--text-primary)">${nk.symbol}</div>
+                    </div>
+                  </div>
+                  <div style="font-family:'Jost';font-size:0.8rem;color:var(--text-secondary)">
+                    <strong style="color:var(--accent-gold);font-size:0.75rem">Qualities:</strong> ${nk.quality}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="margin-top:0.9rem;text-align:center;">
+              <button onclick="document.getElementById('tob').focus();document.getElementById('tob').scrollIntoView({behavior:'smooth',block:'center'})"
+                style="font-family:'Jost';font-size:0.78rem;color:var(--accent-gold);background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.35);border-radius:8px;padding:0.45rem 1.1rem;cursor:pointer;transition:background 0.2s;"
+                onmouseover="this.style.background='rgba(212,168,67,0.2)'" onmouseout="this.style.background='rgba(212,168,67,0.1)'">
+                ⏱ Add birth time for exact Nakshatra
+              </button>
+            </div>`;
+        }
+      }
+
+      // Display zodiac
+      document.getElementById('z-symbol').textContent = zodiac.symbol;
+      document.getElementById('z-symbol').style.color = zodiac.color;
+      document.getElementById('z-name').textContent = zodiac.sign;
+      document.getElementById('z-name').style.color = zodiac.color;
+      document.getElementById('z-dates').textContent = zodiac.dates;
+      document.getElementById('z-element').textContent = `${getElementEmoji(zodiac.element)} ${zodiac.element}`;
+      document.getElementById('z-ruling').textContent = zodiac.ruling;
+      document.getElementById('z-const').textContent = zodiac.constellation;
+      document.getElementById('z-traits').innerHTML = zodiac.traits.map(t => `<span class="trait-tag" style="border-color:${zodiac.color}33;color:${zodiac.color}">${t}</span>`).join('');
+
+      document.getElementById('nakshatra-info').innerHTML = nkHtml;
+
+      const result = document.getElementById('identity-result');
+      result.classList.add('show');
+      result.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function getElementEmoji(el) {
+      return {Fire:'🔥',Earth:'🌍',Air:'💨',Water:'💧'}[el] || '✨';
+    }
+
+    // ─────────────────────────────────────────────
+    //  ZODIAC OVERVIEW RENDER
+    // ─────────────────────────────────────────────
+    function renderZodiacOverview() {
+      const grid = document.getElementById('zodiac-grid');
+      if (!grid) return;
+      grid.innerHTML = zodiacSigns.map((z, i) => `
+        <div class="about-card reveal"
+             style="transition-delay:${i*0.05}s;--card-glow:${z.color}40;position:relative;"
+             onclick="openZodiacModal('${z.sign}')"
+             tabindex="0"
+             role="button"
+             aria-label="Explore ${z.sign} character"
+             onkeydown="if(event.key==='Enter'||event.key===' ')openZodiacModal('${z.sign}')">
+          <div class="card-shimmer"></div>
+          <span class="card-icon" style="font-size:2.5rem;color:${z.color}">${z.symbol}</span>
+          <div class="card-title" style="color:${z.color}">${z.sign}</div>
+          <div class="card-preview">${z.dates}</div>
+          <div style="font-family:'Jost';font-size:0.8rem;color:var(--text-muted);margin-top:0.5rem">${getElementEmoji(z.element)} ${z.element} · ${z.ruling}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.8rem">${z.traits.slice(0,3).map(t=>`<span style="padding:0.15rem 0.5rem;border-radius:10px;font-size:0.7rem;font-family:'Jost';background:${z.color}15;border:1px solid ${z.color}40;color:${z.color}">${t}</span>`).join('')}</div>
+        </div>
+      `).join('');
+      initScrollReveal();
+    }
+
+    // ─────────────────────────────────────────────
+    //  MODAL OPEN / CLOSE
+    // ─────────────────────────────────────────────
+    function openZodiacModal(signName) {
+      const zodiac = zodiacSigns.find(z => z.sign === signName);
+      const char   = zodiacCharacter[signName];
+      if (!zodiac || !char) return;
+
+      const color = zodiac.color;
+
+      // Set CSS variable for modal accent
+      const modal = document.getElementById('zodiac-modal');
+      modal.style.setProperty('--modal-color', color);
+
+      document.getElementById('modal-symbol').textContent = zodiac.symbol;
+      document.getElementById('modal-symbol').style.color = color;
+      document.getElementById('modal-sign-name').textContent = zodiac.sign;
+      document.getElementById('modal-sign-name').style.color = color;
+      document.getElementById('modal-dates').textContent = `${zodiac.dates}  ·  ${zodiac.constellation}`;
+      document.getElementById('modal-element').textContent = `${getElementEmoji(zodiac.element)} ${zodiac.element}`;
+      document.getElementById('modal-ruling').textContent = zodiac.ruling;
+      document.getElementById('modal-modality').textContent = char.modality;
+
+      document.getElementById('modal-core').innerHTML = char.core;
+      document.getElementById('modal-relationships').innerHTML = char.relationships;
+      document.getElementById('modal-work').innerHTML = char.work;
+      document.getElementById('modal-shadow').innerHTML = char.shadow;
+
+      document.getElementById('modal-positive-traits').innerHTML =
+        char.positive.map(t => `<span class="modal-trait-pill positive">${t}</span>`).join('');
+      document.getElementById('modal-shadow-traits').innerHTML =
+        char.shadow_traits.map(t => `<span class="modal-trait-pill shadow">${t}</span>`).join('');
+      document.getElementById('modal-compat').innerHTML =
+        char.compatible.map(s => {
+          const z2 = zodiacSigns.find(z => z.sign === s);
+          return `<span class="compat-tag" style="border:1px solid ${z2 ? z2.color+'60' : 'transparent'}">${z2 ? z2.symbol : ''} ${s}</span>`;
+        }).join('');
+
+      // Scroll modal to top
+      modal.scrollTop = 0;
+
+      document.getElementById('zodiac-modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeZodiacModal() {
+      document.getElementById('zodiac-modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  </script>
+</body>
+</html>

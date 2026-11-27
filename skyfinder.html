@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sky Finder — Stellar Guide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div><div id="cursor-ring"></div>
+  <div id="loader"><div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div><div class="loader-text">SKY FINDER</div><div class="loader-sub">Scanning the skies...</div></div>
+
+  <nav id="navbar">
+    <a class="nav-logo" href="index.html"><span class="star-icon">⭐</span>STELLAR GUIDE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="skyfinder.html" class="active">Sky Finder</a></li>
+      <li><a href="identity.html">Cosmic Identity</a></li>
+      <li><a href="favourites.html">Favourites</a></li>
+      <li><a href="history.html">History</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-actions" id="nav-actions-sf">
+      <a href="login.html" class="nav-btn login">Sign In</a>
+    </div>
+    <button id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="index.html">🏠 Home</a><a href="skyfinder.html">🔭 Sky Finder</a>
+    <a href="identity.html">✨ Identity</a><a href="favourites.html">❤️ Favourites</a><a href="contact.html">📞 Contact</a>
+  </div>
+
+  <div class="page-hero" style="padding-top:8rem">
+    <div class="section-label reveal">✦ celestial navigator</div>
+    <h1 class="hero-title reveal" style="font-size:clamp(2rem,7vw,5rem);animation:none;opacity:1">Sky Finder</h1>
+    <p class="hero-subtitle reveal" style="animation:none;opacity:1;margin-top:0.5rem">Discover what's visible in your sky tonight</p>
+  </div>
+
+  <section class="section" style="padding-top:2rem">
+    <div class="skyfinder-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label>SELECT MONTH</label>
+          <select id="sky-month">
+            <option value="">-- Choose Month --</option>
+            <option>January</option><option>February</option><option>March</option>
+            <option>April</option><option>May</option><option>June</option>
+            <option>July</option><option>August</option><option>September</option>
+            <option>October</option><option>November</option><option>December</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>HEMISPHERE / REGION</label>
+          <select id="sky-hemi">
+            <option value="">-- Choose Region --</option>
+            <option value="northern">Northern Hemisphere (India, Europe, USA, China)</option>
+            <option value="southern">Southern Hemisphere (Australia, South Africa, Brazil)</option>
+            <option value="equatorial">Equatorial Region (Both visible)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>YOUR LOCATION (Optional — City / State / Country)</label>
+        <input type="text" id="sky-location" placeholder="e.g. Mumbai, Maharashtra, India">
+      </div>
+      <button class="btn-find" onclick="findConstellations()">🔭 Find Visible Constellations</button>
+    </div>
+
+    <div class="sky-results" id="sky-results" style="display:none">
+      <div class="results-title" id="results-title"></div>
+      <div class="constellation-grid" id="sky-const-grid"></div>
+    </div>
+    <div id="sky-no-result" style="display:none" class="no-results">
+      <p style="font-size:2rem">🔭</p>
+      <p style="font-family:'Cinzel';margin:0.5rem 0">No data found</p>
+      <p style="font-family:'Jost';font-size:0.85rem">Please select a month and hemisphere to find visible constellations.</p>
+    </div>
+  </section>
+
+  <footer style="position:relative;z-index:1;border-top:1px solid var(--glass-border);padding:1.5rem;text-align:center">
+    <p style="font-family:'Jost';color:var(--text-muted);font-size:0.8rem">© 2025 Stellar Guide · <a href="index.html" style="color:var(--accent-blue)">Back to Home</a></p>
+  </footer>
+  <div id="toast"></div>
+
+  <script src="constellations.js"></script>
+  <script src="page-utils.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Update nav
+      const user = JSON.parse(localStorage.getItem('sg_user')||'null');
+      const navA = document.getElementById('nav-actions-sf');
+      renderAuthNav(navA, user);
+      // Auto-detect month
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('sky-month').value = months[new Date().getMonth()];
+    });
+
+    function findConstellations() {
+      const month = document.getElementById('sky-month').value;
+      const hemi = document.getElementById('sky-hemi').value;
+      const loc = document.getElementById('sky-location').value.trim();
+      if (!month || !hemi) { showToast('Please select both month and hemisphere'); return; }
+
+      let hemisphere = hemi === 'northern' ? 'northern' : hemi === 'southern' ? 'southern' : 'both';
+      let visibleNames = [];
+      const data = visibilityData[month];
+      if (!data) return;
+      if (hemisphere === 'northern') visibleNames = [...data.northern];
+      else if (hemisphere === 'southern') visibleNames = [...data.southern];
+      else { visibleNames = [...new Set([...data.northern, ...data.southern])]; }
+
+      const visible = constellations.filter(c => visibleNames.includes(c.name));
+      const grid = document.getElementById('sky-const-grid');
+      const title = document.getElementById('results-title');
+      document.getElementById('sky-results').style.display = 'block';
+      document.getElementById('sky-no-result').style.display = 'none';
+
+      const hemiLabel = hemi === 'northern' ? '🧭 Northern' : hemi === 'southern' ? '🌏 Southern' : '🌐 Equatorial';
+      title.replaceChildren();
+      title.append(document.createTextNode('Found '));
+      const count = document.createElement('strong');
+      count.style.color = 'var(--accent-blue)';
+      count.textContent = String(visible.length);
+      title.append(count, document.createTextNode(` constellations visible in ${month} from the ${hemiLabel} sky`));
+      if (loc) title.append(document.createTextNode(` · ${loc}`));
+
+      if (!visible.length) {
+        grid.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:2rem;font-family:\'Jost\'">No constellation data available for this selection.</div>';
+        return;
+      }
+
+      grid.innerHTML = visible.map((c, i) => `
+        <div class="const-card reveal" style="transition-delay:${(i%6)*0.08}s">
+          <div class="const-img">
+            <img src="${c.image}" alt="${c.name}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:3rem\\'>⭐</span>'">
+          </div>
+          <div class="const-body">
+            <div class="const-name">${c.name} <span style="font-family:'Jost';font-size:0.75rem;color:var(--text-muted)">(${c.abbreviation})</span></div>
+            <div class="const-meta">
+              <span class="const-tag tag-${c.type.toLowerCase()}">${c.type}</span>
+              ${c.zodiac ? '<span class="const-tag tag-zodiac">Zodiac</span>' : ''}
+              <span style="padding:0.2rem 0.6rem;border-radius:12px;font-size:0.7rem;font-family:'Jost';background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.3);color:#81c784">✅ Visible</span>
+            </div>
+            <div class="const-desc">${c.mythology ? c.mythology.substring(0,130)+'...' : ''}</div>
+            <div class="const-actions">
+              <button class="btn-explore" onclick="openConstellationModal('${c.name}')">✦ Explore</button>
+              <button class="btn-fav ${isFav(c.name)?'active':''}" onclick="toggleFav('${c.name}', this)">${isFav(c.name)?'♥':'♡'}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      initScrollReveal();
+    }
+    function isFav(n){return JSON.parse(localStorage.getItem('sg_favs')||'[]').includes(n);}
+    function toggleFav(name,btn){
+      if(!localStorage.getItem('sg_user')){showToast('🔒 Please login to save favourites');return;}
+      let f=JSON.parse(localStorage.getItem('sg_favs')||'[]');
+      if(f.includes(name)){f=f.filter(x=>x!==name);btn.classList.remove('active');btn.textContent='♡';showToast('Removed from favourites');}
+      else{f.push(name);btn.classList.add('active');btn.textContent='♥';showToast('❤️ Added to favourites');}
+      localStorage.setItem('sg_favs',JSON.stringify(f));
+    }
+  </script>
+</body>
+</html>

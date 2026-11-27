@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stellar Guide — Login</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:1rem; }
+    .auth-wrap { display:flex; align-items:center; justify-content:center; min-height:520px; padding:1rem; }
+    .auth-box { position:relative; width:820px; max-width:100%; height:520px; background:linear-gradient(135deg,rgba(8,8,34,0.97),rgba(18,6,58,0.97)); border-radius:24px; overflow:hidden; border:1px solid rgba(179,157,219,0.25); box-shadow:0 30px 80px rgba(0,0,0,0.6); }
+    .forms-side { position:absolute; top:0; left:0; width:50%; height:100%; transition:transform 0.7s cubic-bezier(0.77,0,0.175,1); z-index:2; }
+    .panel-side { position:absolute; top:0; right:0; width:50%; height:100%; background:linear-gradient(160deg,rgba(30,15,92,0.97),rgba(74,42,158,0.95)); border-left:1px solid rgba(179,157,219,0.2); transition:transform 0.7s cubic-bezier(0.77,0,0.175,1); z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem; }
+    .auth-box.signup-mode .forms-side { transform:translateX(100%); }
+    .auth-box.signup-mode .panel-side { transform:translateX(-100%); border-left:none; border-right:1px solid rgba(179,157,219,0.2); }
+    .form-pane { position:absolute; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; padding:2.5rem 2.8rem; transition:opacity 0.35s 0.2s, transform 0.35s 0.2s; }
+    .form-pane.hidden-pane { opacity:0; pointer-events:none; transform:translateX(-20px); }
+    .mode-title { font-family:'Cinzel',serif; font-size:1.8rem; font-weight:700; color:#fff; margin-bottom:0.5rem; }
+    .mode-subtitle { font-family:'Jost',sans-serif; color:rgba(179,157,219,0.7); font-size:0.78rem; margin-bottom:1.4rem; }
+    .form-group-login { position:relative; margin-bottom:0.85rem; }
+    .form-group-login input { width:100%; padding:0.75rem 1rem 0.75rem 2.6rem; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#fff; font-family:'Jost',sans-serif; font-size:0.88rem; outline:none; transition:all 0.3s; box-sizing:border-box; }
+    .form-group-login input:focus { border-color:rgba(179,157,219,0.7); box-shadow:0 0 0 3px rgba(179,157,219,0.12); }
+    .form-group-login input::placeholder { color:rgba(179,157,219,0.4); }
+    .input-icon { position:absolute; left:0.85rem; top:50%; transform:translateY(-50%); color:rgba(179,157,219,0.5); font-size:0.9rem; pointer-events:none; }
+    .forgot { text-align:right; margin:-0.2rem 0 0.7rem; }
+    .forgot a { font-family:'Jost',sans-serif; font-size:0.75rem; color:rgba(179,157,219,0.6); text-decoration:none; transition:color 0.3s; cursor:pointer; }
+    .forgot a:hover { color:rgba(179,157,219,1); }
+    .submit-btn { width:100%; padding:0.85rem; border-radius:10px; background:linear-gradient(135deg,rgba(74,42,158,0.9),rgba(120,80,200,0.9)); border:1px solid rgba(179,157,219,0.3); color:#fff; font-family:'Orbitron',sans-serif; font-size:0.68rem; font-weight:700; letter-spacing:0.2em; cursor:pointer; transition:all 0.3s; box-shadow:0 4px 20px rgba(74,42,158,0.4); margin-top:0.4rem; }
+    .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(74,42,158,0.6); }
+    .divider { display:flex; align-items:center; gap:0.8rem; margin:0.9rem 0; }
+    .divider::before,.divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.1); }
+    .divider span { font-family:'Jost',sans-serif; font-size:0.72rem; color:rgba(255,255,255,0.35); }
+    .guest-link { width:100%; padding:0.65rem; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.1); color:rgba(179,157,219,0.6); font-family:'Jost',sans-serif; font-size:0.8rem; cursor:pointer; transition:all 0.3s; }
+    .guest-link:hover { color:rgba(79,195,247,0.9); border-color:rgba(79,195,247,0.35); }
+    .err-msg { background:rgba(239,83,80,0.1); border:1px solid rgba(239,83,80,0.3); border-radius:8px; padding:0.45rem 0.75rem; font-family:'Jost',sans-serif; color:#ef9a9a; font-size:0.78rem; margin-bottom:0.7rem; display:none; }
+    .err-msg.show { display:block; }
+    .success-msg { background:rgba(76,175,80,0.1); border:1px solid rgba(76,175,80,0.3); border-radius:8px; padding:0.45rem 0.75rem; font-family:'Jost',sans-serif; color:#81c784; font-size:0.78rem; margin-bottom:0.7rem; display:none; }
+    .success-msg.show { display:block; }
+    .panel-logo { font-size:2.2rem; margin-bottom:0.5rem; }
+    .panel-title { font-family:'Cinzel',serif; font-size:1.3rem; font-weight:700; color:#fff; margin-bottom:0.7rem; }
+    .panel-text { font-family:'Jost',sans-serif; color:rgba(255,255,255,0.6); font-size:0.8rem; line-height:1.6; margin-bottom:1.4rem; }
+    .panel-switch { padding:0.6rem 1.6rem; border-radius:25px; background:transparent; border:2px solid rgba(255,255,255,0.55); color:#fff; font-family:'Orbitron',sans-serif; font-size:0.62rem; letter-spacing:0.15em; cursor:pointer; transition:all 0.3s; }
+    .panel-switch:hover { background:rgba(255,255,255,0.1); border-color:#fff; }
+    .card-star { position:absolute; border-radius:50%; background:rgba(255,255,255,0.65); animation:twinkle 3s ease infinite; pointer-events:none; }
+    @keyframes twinkle { 0%,100%{opacity:0.2;transform:scale(1)} 50%{opacity:0.85;transform:scale(1.4)} }
+    /* Responsive */
+    @media(max-width:768px) {
+      .auth-wrap { padding:0.5rem; }
+      .auth-box { width:100%; height:auto; min-height:520px; flex-direction:column; }
+      .forms-side, .panel-side { position:static; width:100%; height:auto; min-height:260px; }
+      .auth-box.signup-mode .forms-side { transform:none; }
+      .auth-box.signup-mode .panel-side { transform:none; }
+      .form-pane { padding:2rem 1.5rem; }
+      .panel-side { border-left:none; border-top:1px solid rgba(179,157,219,0.2); }
+      .mode-title { font-size:1.6rem; }
+      .mode-subtitle { font-size:0.75rem; }
+      .form-group-login input { font-size:0.85rem; padding:0.7rem 1rem 0.7rem 2.4rem; }
+      .input-icon { left:0.8rem; font-size:0.85rem; }
+      .submit-btn { font-size:0.65rem; padding:0.8rem; }
+      .guest-link { font-size:0.78rem; padding:0.6rem; }
+      .panel-title { font-size:1.2rem; }
+      .panel-text { font-size:0.78rem; }
+      .panel-switch { font-size:0.6rem; padding:0.55rem 1.4rem; }
+    }
+    @media(max-width:480px) {
+      .auth-wrap { padding:0.25rem; }
+      .auth-box { min-height:480px; }
+      .forms-side, .panel-side { min-height:240px; }
+      .form-pane { padding:1.5rem 1rem; }
+      .mode-title { font-size:1.4rem; }
+      .mode-subtitle { font-size:0.72rem; margin-bottom:1.2rem; }
+      .form-group-login { margin-bottom:0.7rem; }
+      .form-group-login input { font-size:0.82rem; padding:0.65rem 0.9rem 0.65rem 2.2rem; }
+      .input-icon { left:0.75rem; font-size:0.8rem; }
+      .submit-btn { font-size:0.62rem; padding:0.75rem; margin-top:0.3rem; }
+      .guest-link { font-size:0.75rem; padding:0.55rem; }
+      .divider { margin:0.7rem 0; gap:0.6rem; }
+      .divider span { font-size:0.7rem; }
+      .panel-logo { font-size:2rem; }
+      .panel-title { font-size:1.1rem; margin-bottom:0.6rem; }
+      .panel-text { font-size:0.75rem; margin-bottom:1.2rem; }
+      .panel-switch { font-size:0.58rem; padding:0.5rem 1.2rem; }
+      .err-msg, .success-msg { font-size:0.75rem; padding:0.4rem 0.65rem; margin-bottom:0.6rem; }
+      .forgot a { font-size:0.72rem; }
+    }
+
+    /* ─── MOBILE DESIGN (for screens < 1024px) ─── */
+    @media(max-width:1024px) {
+      /* Hide desktop elements */
+      .auth-wrap { display: none !important; }
+
+      /* Show mobile elements */
+      .mobile-login { display: block !important; }
+
+      /* ─── RESET & BASE ─── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg: #0d0b1e;
+        --card-bg: #16132b;
+        --card-shadow-light: rgba(255,255,255,0.04);
+        --card-shadow-dark: rgba(0,0,0,0.6);
+        --input-bg: #0f0d1f;
+        --input-shadow-in: inset 3px 3px 8px rgba(0,0,0,0.6), inset -2px -2px 6px rgba(255,255,255,0.03);
+        --input-shadow-focus: inset 3px 3px 8px rgba(0,0,0,0.6), inset -2px -2px 6px rgba(255,255,255,0.03), 0 0 0 2px rgba(149,117,205,0.45);
+        --accent: #9575cd;
+        --accent2: #4fc3f7;
+        --text: #e8e0f0;
+        --muted: rgba(179,157,219,0.5);
+        --btn-shadow: 4px 4px 12px rgba(0,0,0,0.5), -2px -2px 8px rgba(255,255,255,0.04);
+        --btn-shadow-press: 2px 2px 6px rgba(0,0,0,0.5), -1px -1px 4px rgba(255,255,255,0.04), inset 2px 2px 5px rgba(0,0,0,0.4);
+      }
+
+      html, body {
+        min-height: 100vh;
+        background: var(--bg);
+        font-family: 'Jost', sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* ─── STAR CANVAS ─── */
+      #star-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* ─── PAGE WRAPPER ─── */
+      .page {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1.2rem;
+        gap: 1.4rem;
+      }
+
+      /* ─── HEADER LOGO ─── */
+      .brand {
+        text-align: center;
+      }
+      .brand-icon { font-size: 2rem; display: block; margin-bottom: 0.3rem; }
+      .brand-name {
+        font-family: 'Cinzel', serif;
+        font-size: 1.05rem;
+        letter-spacing: 0.25em;
+        color: var(--text);
+        font-weight: 700;
+      }
+      .brand-tagline {
+        font-size: 0.72rem;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        margin-top: 0.15rem;
+      }
+
+      /* ─── 3D CARD ─── */
+      .card {
+        width: 100%;
+        max-width: 360px;
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 2rem 1.6rem 1.8rem;
+        box-shadow:
+          8px 8px 20px var(--card-shadow-dark),
+          -4px -4px 12px var(--card-shadow-light),
+          0 0 0 1px rgba(149,117,205,0.12);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* subtle top highlight strip */
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 10%; right: 10%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(179,157,219,0.35), transparent);
+      }
+
+      /* ambient glow blob */
+      .card::after {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 160px; height: 160px;
+        background: radial-gradient(circle, rgba(149,117,205,0.18) 0%, transparent 70%);
+        pointer-events: none;
+      }
+
+      /* ─── CARD HEADER ─── */
+      .card-title {
+        font-family: 'Cinzel', serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.3rem;
+      }
+      .card-sub {
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+
+      /* ─── INPUTS ─── */
+      .field {
+        position: relative;
+        margin-bottom: 1rem;
+      }
+      .field-icon {
+        position: absolute;
+        left: 0.9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.85rem;
+        color: var(--muted);
+        pointer-events: none;
+        z-index: 1;
+      }
+      .field input {
+        width: 100%;
+        padding: 0.8rem 1rem 0.8rem 2.5rem;
+        background: var(--input-bg);
+        border: none;
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'Jost', sans-serif;
+        font-size: 0.85rem;
+        outline: none;
+        box-shadow: var(--input-shadow-in);
+        transition: box-shadow 0.25s;
+      }
+      .field input::placeholder { color: var(--muted); }
+      .field input:focus { box-shadow: var(--input-shadow-focus); }
+
+      /* ─── FORGOT ─── */
+      .forgot-row {
+        text-align: right;
+        margin: -0.5rem 0 0.9rem;
+      }
+      .forgot-row a {
+        font-size: 0.72rem;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.25s;
+      }
+      .forgot-row a:hover { color: var(--accent); }
+
+      /* ─── PRIMARY BUTTON ─── */
+      .btn-primary {
+        width: 100%;
+        padding: 0.85rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #6a3db8, #9575cd);
+        border: none;
+        color: #fff;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        cursor: pointer;
+        box-shadow: var(--btn-shadow);
+        transition: box-shadow 0.2s, transform 0.15s;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 6px 6px 18px rgba(0,0,0,0.55), -2px -2px 8px rgba(255,255,255,0.04), 0 0 20px rgba(149,117,205,0.35);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+        box-shadow: var(--btn-shadow-press);
+      }
+
+      /* ─── DIVIDER ─── */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 1rem 0;
+      }
+      .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255,255,255,0.07);
+      }
+      .divider span {
+        font-size: 0.7rem;
+        color: rgba(255,255,255,0.25);
+      }
+
+      /* ─── GUEST BUTTON ─── */
+      .btn-ghost {
+        width: 100%;
+        padding: 0.7rem;
+        border-radius: 14px;
+        background: transparent;
+        border: 1px solid rgba(255,255,255,0.08);
+        color: var(--muted);
+        font-family: 'Jost', sans-serif;
+        font-size: 0.8rem;
+        cursor: pointer;
+        box-shadow: var(--btn-shadow);
+        transition: all 0.25s;
+      }
+      .btn-ghost:hover {
+        color: var(--accent2);
+        border-color: rgba(79,195,247,0.3);
+        box-shadow: 4px 4px 12px rgba(0,0,0,0.5), -2px -2px 8px rgba(255,255,255,0.04), 0 0 14px rgba(79,195,247,0.12);
+      }
+
+      /* ─── SWITCH LINK ─── */
+      .switch-row {
+        text-align: center;
+        margin-top: 1.2rem;
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      .switch-row a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.25s;
+      }
+      .switch-row a:hover { color: #b39ddb; }
+
+      /* ─── MESSAGES ─── */
+      .msg {
+        border-radius: 10px;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.76rem;
+        margin-bottom: 0.9rem;
+        display: none;
+        line-height: 1.4;
+      }
+      .msg.err {
+        background: rgba(239,83,80,0.1);
+        border: 1px solid rgba(239,83,80,0.3);
+        color: #ef9a9a;
+      }
+      .msg.ok {
+        background: rgba(76,175,80,0.1);
+        border: 1px solid rgba(76,175,80,0.3);
+        color: #81c784;
+      }
+      .msg.show { display: block; }
+
+      /* ─── CARD STARS ─── */
+      .cstar {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.6);
+        animation: twinkle var(--d, 3s) ease infinite;
+        animation-delay: var(--delay, 0s);
+        pointer-events: none;
+      }
+      @keyframes twinkle {
+        0%,100%{opacity:0.15;transform:scale(1)}
+        50%{opacity:0.75;transform:scale(1.5)}
+      }
+
+      /* ─── LOADER ─── */
+      #loader {
+        position: fixed; inset: 0; z-index: 999;
+        background: var(--bg);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 1rem;
+        transition: opacity 0.6s, visibility 0.6s;
+      }
+      #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+      .loader-ring-wrap {
+        position: relative;
+        width: 60px; height: 60px;
+      }
+      .lring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        animation: spin 1.8s linear infinite;
+      }
+      .lring:nth-child(1){ border-top-color: var(--accent); animation-duration: 1.2s; }
+      .lring:nth-child(2){ border-right-color: var(--accent2); animation-duration: 1.8s; inset: 8px; }
+      .lring:nth-child(3){ border-bottom-color: rgba(149,117,205,0.4); animation-duration: 2.4s; inset: 16px; }
+      .lcore { position:absolute; inset:22px; border-radius:50%; background:var(--accent); opacity:0.6; animation: pulse 1.2s ease infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pulse { 0%,100%{transform:scale(0.8);opacity:0.4} 50%{transform:scale(1.2);opacity:0.8} }
+      .loader-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.3em;
+        color: var(--accent);
+      }
+      .loader-sub { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="star-canvas"></canvas>
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+  <div id="loader">
+    <div class="loader-galaxy"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-core"></div></div>
+    <div class="loader-text">STELLAR GUIDE</div>
+    <div class="loader-sub">Loading the universe...</div>
+  </div>
+
+  <div class="auth-wrap">
+    <div class="auth-box" id="auth-container">
+      <!-- Decorative stars -->
+      <div id="card-stars"></div>
+
+      <!-- Forms Side -->
+      <div class="forms-side" id="auth-left">
+        <div class="form-pane" id="signin-form">
+          <div class="mode-title">Welcome Back</div>
+          <div class="mode-subtitle">Enter your cosmic credentials to continue your journey</div>
+          <div class="err-msg" id="signin-err"></div>
+          <div class="form-group-login"><span class="input-icon">✉</span><input type="email" id="si-email" placeholder="Email address" autocomplete="email"></div>
+          <div class="form-group-login"><span class="input-icon">🔒</span><input type="password" id="si-pass" placeholder="Password" autocomplete="current-password"></div>
+          <div class="forgot"><a href="#">Forgot Password?</a></div>
+          <button class="submit-btn" onclick="handleSignIn()">SIGN IN</button>
+          <div class="divider"><span>or</span></div>
+          <button class="guest-link" onclick="enterAsGuest()">🌙 Continue as Guest</button>
+        </div>
+
+        <div class="form-pane hidden-pane" id="signup-form">
+          <div class="mode-title">Create Account</div>
+          <div class="mode-subtitle">Join the stellar community and explore the cosmos</div>
+          <div class="err-msg" id="signup-err"></div>
+          <div class="success-msg" id="signup-success"></div>
+          <div class="form-group-login"><span class="input-icon">👤</span><input type="text" id="su-name" placeholder="Username" autocomplete="username"></div>
+          <div class="form-group-login"><span class="input-icon">✉</span><input type="email" id="su-email" placeholder="Email address" autocomplete="email"></div>
+          <div class="form-group-login"><span class="input-icon">🔒</span><input type="password" id="su-pass" placeholder="Password (min 6 chars)" autocomplete="new-password"></div>
+          <div class="form-group-login"><span class="input-icon">🔒</span><input type="password" id="su-cpass" placeholder="Confirm password" autocomplete="new-password"></div>
+          <button class="submit-btn" onclick="handleSignUp()">CREATE ACCOUNT</button>
+          <div class="divider"><span>or</span></div>
+          <button class="guest-link" onclick="enterAsGuest()">🌙 Continue as Guest</button>
+        </div>
+      </div>
+
+      <!-- Panel Side -->
+      <div class="panel-side" id="auth-right">
+        <!-- Sign-in mode shows: Hello Astronaut (prompt to register) -->
+        <div id="panel-signin-content">
+          <div class="panel-logo">🚀</div>
+          <div class="panel-title">Hello, Astronaut!</div>
+          <div class="panel-text">New to Stellar Guide? Create an account and begin your journey through the cosmos.</div>
+          <button class="panel-switch" onclick="switchToSignUp()">CREATE ACCOUNT</button>
+        </div>
+        <!-- Sign-up mode shows: Welcome Back -->
+        <div id="panel-signup-content" style="display:none">
+          <div class="panel-logo">🌌</div>
+          <div class="panel-title">Welcome Back!</div>
+          <div class="panel-text">Already have an account? Sign in with your personal details to continue exploring.</div>
+          <button class="panel-switch" onclick="switchToSignIn()">SIGN IN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE LOGIN (for screens < 1024px) -->
+  <div class="mobile-login" style="display: none;">
+    <!-- SIGN IN PAGE -->
+    <div class="page" id="pg-signin">
+      <div class="brand">
+        <span class="brand-icon">🚀</span>
+        <div class="brand-name">STELLAR GUIDE</div>
+        <div class="brand-tagline">Your cosmic companion</div>
+      </div>
+
+      <div class="card" id="card-signin">
+        <div class="card-title">Welcome Back</div>
+        <div class="card-sub">Enter your credentials to continue your journey</div>
+
+        <div class="msg err" id="si-err"></div>
+
+        <div class="field">
+          <span class="field-icon">✉</span>
+          <input type="email" id="si-email-mobile" placeholder="Email address" autocomplete="email">
+        </div>
+        <div class="field">
+          <span class="field-icon">🔒</span>
+          <input type="password" id="si-pass-mobile" placeholder="Password" autocomplete="current-password">
+        </div>
+        <div class="forgot-row"><a href="#">Forgot Password?</a></div>
+
+        <button class="btn-primary" onclick="handleSignInMobile()">SIGN IN</button>
+        <div class="divider"><span>or</span></div>
+        <button class="btn-ghost" onclick="enterAsGuest()">🌙 Continue as Guest</button>
+
+        <div class="switch-row">
+          New here? <a onclick="showPage('pg-signup')">Create an account →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN UP PAGE -->
+    <div class="page" id="pg-signup" style="display:none">
+      <div class="brand">
+        <span class="brand-icon">🌌</span>
+        <div class="brand-name">STELLAR GUIDE</div>
+        <div class="brand-tagline">Join the cosmic community</div>
+      </div>
+
+      <div class="card" id="card-signup">
+        <div class="card-title">Create Account</div>
+        <div class="card-sub">Start your journey through the cosmos</div>
+
+        <div class="msg err" id="su-err-mobile"></div>
+        <div class="msg ok" id="su-ok-mobile"></div>
+
+        <div class="field">
+          <span class="field-icon">👤</span>
+          <input type="text" id="su-name-mobile" placeholder="Username" autocomplete="username">
+        </div>
+        <div class="field">
+          <span class="field-icon">✉</span>
+          <input type="email" id="su-email-mobile" placeholder="Email address" autocomplete="email">
+        </div>
+        <div class="field">
+          <span class="field-icon">🔒</span>
+          <input type="password" id="su-pass-mobile" placeholder="Password (min 6 chars)" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <span class="field-icon">🔒</span>
+          <input type="password" id="su-cpass-mobile" placeholder="Confirm password" autocomplete="new-password">
+        </div>
+
+        <button class="btn-primary" onclick="handleSignUpMobile()">CREATE ACCOUNT</button>
+        <div class="divider"><span>or</span></div>
+        <button class="btn-ghost" onclick="enterAsGuest()">🌙 Continue as Guest</button>
+
+        <div class="switch-row">
+          Already have an account? <a onclick="showPage('pg-signin')">← Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Cursor
+    const cd = document.getElementById('cursor-dot'), cr = document.getElementById('cursor-ring');
+    document.addEventListener('mousemove',e=>{if(cd){cd.style.left=e.clientX+'px';cd.style.top=e.clientY+'px';}if(cr){cr.style.left=e.clientX+'px';cr.style.top=e.clientY+'px';}});
+    // Loader
+    window.addEventListener('load',()=>{ setTimeout(()=>document.getElementById('loader').classList.add('hidden'),1800); });
+    // Stars canvas
+    const canvas = document.getElementById('star-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+    const stars2 = Array.from({length:140},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.5+0.3,t:Math.random()*Math.PI*2,ts:0.02+Math.random()*0.02}));
+    let lastDesktopFrame = 0;
+    function drawBg(now=0){
+      if(window.matchMedia('(max-width: 768px)').matches){requestAnimationFrame(drawBg);return;}
+      if(document.hidden || now-lastDesktopFrame<33){requestAnimationFrame(drawBg);return;}
+      lastDesktopFrame=now;
+      ctx.clearRect(0,0,W,H);
+      const g=ctx.createRadialGradient(W*.3,H*.2,0,W*.3,H*.2,W*.5);
+      g.addColorStop(0,'rgba(20,8,60,0.3)');g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      stars2.forEach(s=>{s.t+=s.ts;const a=0.3+0.7*Math.sin(s.t);ctx.beginPath();ctx.arc(s.x,s.y,s.s,0,Math.PI*2);ctx.fillStyle=`rgba(200,220,255,${a})`;ctx.fill();});
+      requestAnimationFrame(drawBg);
+    }
+    drawBg();
+    window.addEventListener('resize',()=>{W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;});
+    // Card stars
+    const cs = document.getElementById('card-stars');
+    for(let i=0;i<20;i++){const s=document.createElement('div');s.className='card-star';const sz=1+Math.random()*2;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*2}s;`;cs.appendChild(s);}
+
+    function switchToSignUp(){
+      document.getElementById('auth-container').classList.add('signup-mode');
+      document.getElementById('signin-form').classList.add('hidden-pane');
+      document.getElementById('signup-form').classList.remove('hidden-pane');
+      document.getElementById('panel-signin-content').style.display = 'none';
+      document.getElementById('panel-signup-content').style.display = 'block';
+    }
+    function switchToSignIn(){
+      document.getElementById('auth-container').classList.remove('signup-mode');
+      document.getElementById('signup-form').classList.add('hidden-pane');
+      document.getElementById('signin-form').classList.remove('hidden-pane');
+      document.getElementById('panel-signup-content').style.display = 'none';
+      document.getElementById('panel-signin-content').style.display = 'block';
+    }
+    function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.add('show');}
+    function hideErr(id){document.getElementById(id).classList.remove('show');}
+
+    function handleSignIn(){
+      hideErr('signin-err');
+      const email=document.getElementById('si-email').value.trim();
+      const pass=document.getElementById('si-pass').value;
+      if(!email||!pass){showErr('signin-err','Please fill in all fields.');return;}
+      if(!/\S+@\S+\.\S+/.test(email)){showErr('signin-err','Please enter a valid email.');return;}
+      // Check stored users
+      const users=JSON.parse(localStorage.getItem('sg_users')||'[]');
+      const user=users.find(u=>u.email===email&&u.password===pass);
+      if(!user){showErr('signin-err','Invalid email or password. Try creating an account!');return;}
+      localStorage.setItem('sg_user',JSON.stringify({username:user.username,email:user.email}));
+      localStorage.removeItem('sg_guest');
+      window.location.href='index.html';
+    }
+
+    function handleSignUp(){
+      hideErr('signup-err');
+      document.getElementById('signup-success').classList.remove('show');
+      const name=document.getElementById('su-name').value.trim();
+      const email=document.getElementById('su-email').value.trim();
+      const pass=document.getElementById('su-pass').value;
+      const cpass=document.getElementById('su-cpass').value;
+      if(!name||!email||!pass||!cpass){showErr('signup-err','Please fill in all fields.');return;}
+      if(!/\S+@\S+\.\S+/.test(email)){showErr('signup-err','Please enter a valid email.');return;}
+      if(pass.length<6){showErr('signup-err','Password must be at least 6 characters.');return;}
+      if(pass!==cpass){showErr('signup-err','Passwords do not match.');return;}
+      const users=JSON.parse(localStorage.getItem('sg_users')||'[]');
+      if(users.find(u=>u.email===email)){showErr('signup-err','An account with this email already exists.');return;}
+      users.push({username:name,email,password:pass});
+      localStorage.setItem('sg_users',JSON.stringify(users));
+      localStorage.setItem('sg_user',JSON.stringify({username:name,email}));
+      localStorage.removeItem('sg_guest');
+      const s=document.getElementById('signup-success');s.textContent='Account created! Launching into the cosmos...';s.classList.add('show');
+      setTimeout(()=>window.location.href='index.html',1500);
+    }
+
+    function enterAsGuest(){
+      localStorage.removeItem('sg_user');
+      localStorage.setItem('sg_guest','true');
+      window.location.href='index.html';
+    }
+    // Enter key support
+    document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(document.getElementById('signup-form').style.display!=='none')handleSignUp();else handleSignIn();}});
+
+    /* ── MOBILE FUNCTIONS ── */
+    // Page switching
+    function showPage(id) {
+      document.getElementById('pg-signin').style.display='none';
+      document.getElementById('pg-signup').style.display='none';
+      document.getElementById(id).style.display='flex';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // Helpers
+    function showErrMobile(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');}
+    function hideMsgMobile(id){document.getElementById(id).classList.remove('show');}
+    function showOkMobile(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');}
+
+    // Sign In Mobile
+    function handleSignInMobile(){
+      hideMsgMobile('si-err');
+      const email=document.getElementById('si-email-mobile').value.trim();
+      const pass=document.getElementById('si-pass-mobile').value;
+      if(!email||!pass){showErrMobile('si-err','Please fill in all fields.');return;}
+      if(!/\S+@\S+\.\S+/.test(email)){showErrMobile('si-err','Please enter a valid email.');return;}
+      const users=JSON.parse(localStorage.getItem('sg_users')||'[]');
+      const user=users.find(u=>u.email===email&&u.password===pass);
+      if(!user){showErrMobile('si-err','Invalid email or password. Try creating an account!');return;}
+      localStorage.setItem('sg_user',JSON.stringify({username:user.username,email:user.email}));
+      localStorage.removeItem('sg_guest');
+      window.location.href='index.html';
+    }
+
+    // Sign Up Mobile
+    function handleSignUpMobile(){
+      hideMsgMobile('su-err-mobile');hideMsgMobile('su-ok-mobile');
+      const name=document.getElementById('su-name-mobile').value.trim();
+      const email=document.getElementById('su-email-mobile').value.trim();
+      const pass=document.getElementById('su-pass-mobile').value;
+      const cpass=document.getElementById('su-cpass-mobile').value;
+      if(!name||!email||!pass||!cpass){showErrMobile('su-err-mobile','Please fill in all fields.');return;}
+      if(!/\S+@\S+\.\S+/.test(email)){showErrMobile('su-err-mobile','Please enter a valid email.');return;}
+      if(pass.length<6){showErrMobile('su-err-mobile','Password must be at least 6 characters.');return;}
+      if(pass!==cpass){showErrMobile('su-err-mobile','Passwords do not match.');return;}
+      const users=JSON.parse(localStorage.getItem('sg_users')||'[]');
+      if(users.find(u=>u.email===email)){showErrMobile('su-err-mobile','An account with this email already exists.');return;}
+      users.push({username:name,email,password:pass});
+      localStorage.setItem('sg_users',JSON.stringify(users));
+      localStorage.setItem('sg_user',JSON.stringify({username:name,email}));
+      localStorage.removeItem('sg_guest');
+      showOkMobile('su-ok-mobile','Account created! Launching into the cosmos...');
+      setTimeout(()=>window.location.href='index.html',1500);
+    }
+
+    /* ── MOBILE STARS & LOADER ── */
+    // Stars canvas for mobile
+    const cvMobile = document.getElementById('star-canvas');
+    if(cvMobile && window.matchMedia('(max-width: 768px)').matches) {
+      const cxMobile = cvMobile.getContext('2d');
+      let W, H;
+      function resizeCanvas() {
+        W = cvMobile.width = window.innerWidth;
+        H = cvMobile.height = window.innerHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      const stars = Array.from({length:120}, ()=>({
+        x: Math.random()*window.innerWidth,
+        y: Math.random()*window.innerHeight,
+        s: Math.random()*1.4+0.3,
+        t: Math.random()*Math.PI*2,
+        ts: 0.015+Math.random()*0.02
+      }));
+      let lastMobileFrame = 0;
+      function drawStars(now=0) {
+        if(document.hidden || now-lastMobileFrame<33){requestAnimationFrame(drawStars);return;}
+        lastMobileFrame=now;
+        cxMobile.clearRect(0,0,W,H);
+        const g = cxMobile.createRadialGradient(W*.25,H*.15,0,W*.25,H*.15,W*.45);
+        g.addColorStop(0,'rgba(20,8,60,0.25)');g.addColorStop(1,'transparent');
+        cxMobile.fillStyle=g;cxMobile.fillRect(0,0,W,H);
+        stars.forEach(s=>{
+          s.t+=s.ts;
+          const a=0.25+0.65*Math.sin(s.t);
+          cxMobile.beginPath();cxMobile.arc(s.x,s.y,s.s,0,Math.PI*2);
+          cxMobile.fillStyle=`rgba(200,220,255,${a})`;cxMobile.fill();
+        });
+        requestAnimationFrame(drawStars);
+      }
+      drawStars();
+    }
+
+    // Card sparkles for mobile
+    function addSparkles(card) {
+      for(let i=0;i<14;i++){
+        const el=document.createElement('div');
+        el.className='cstar';
+        const sz=0.8+Math.random()*1.8;
+        el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*2}s;--delay:${Math.random()*3}s;`;
+        card.appendChild(el);
+      }
+    }
+    // Add sparkles to mobile cards
+    const cardSignin = document.getElementById('card-signin');
+    const cardSignup = document.getElementById('card-signup');
+    if(cardSignin) addSparkles(cardSignin);
+    if(cardSignup) addSparkles(cardSignup);
+
+    // Loader for mobile
+    window.addEventListener('load', ()=>{
+      setTimeout(()=>document.getElementById('loader').classList.add('hidden'), 1600);
+    });
+
+    // Enter key for mobile
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Enter') return;
+      if(document.getElementById('pg-signup').style.display!=='none') handleSignUpMobile();
+      else handleSignInMobile();
+    });
+  </script>
+</body>
+</html>
